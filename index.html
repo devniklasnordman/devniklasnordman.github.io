@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Niklas Nordman</title>
+<meta name="description" content="Niklas Nordman: exploring data and analytics, building with AI.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work
+   IDEA an instrument panel: each tile holds one thing, its geometry is real data
+   PICTURE 99 test answers as circles, filled when right, joined when the same question holds
+   COLOUR white, black, concrete greys, one yellow
+   TYPE Familjen Grotesk
+   LAYOUT portrait tile left, black data tile right; phone: portrait, data, the rest */
+:root{color-scheme:light;--ink:#17181b;--soft:#595b60;--con:#d9d9d6;--pale:#ededeb;--y:#ffe600}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 'Familjen Grotesk',system-ui,sans-serif;overflow-x:clip}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;padding:10px;max-width:1560px;margin:auto}
+.t{border-radius:6px;padding:clamp(18px,1.8vw,28px);background:var(--pale);position:relative;overflow:hidden;display:flex;flex-direction:column}
+h1{font-size:clamp(34px,3.7vw,56px);line-height:1;letter-spacing:-.03em;font-weight:500;margin:0 0 12px}
+h2{font-size:clamp(24px,2.1vw,32px);line-height:1.1;letter-spacing:-.02em;font-weight:500;margin:0 0 12px;text-wrap:balance}
+p{margin:0 0 12px;max-width:38em}
+p:last-child{margin-bottom:0}
+.me{--p:clamp(600px,calc(100svh - 20px),860px);--w:calc(var(--p)*.64);grid-column:span 5;background:linear-gradient(160deg,#ececea,#b9b9b6);height:var(--p)}
+.me img{position:absolute;bottom:0;left:max(calc(50% - var(--w)*.39),calc(100% - var(--w) + 2px));width:var(--w);height:auto;max-width:none;filter:grayscale(1) contrast(1.06)}
+.data{grid-column:span 7;background:var(--ink);color:#fff;height:calc(100svh - 20px);min-height:600px;max-height:860px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:start}
+.top>div:first-child{flex:1 1 15em}
+.top h2{margin:0 0 6px}
+#res{margin:0;color:#c9cace}
+.slogan{text-wrap:balance;font-size:clamp(19px,1.65vw,25px);line-height:1.25;letter-spacing:-.01em}
+.prog{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;border-top:1px solid #4b4d53;padding-top:18px;margin-top:14px}
+.prog p{margin:0}
+#track{display:flex}
+#track i{width:18px;height:18px;border:2px solid #777a81;border-radius:50%}
+#track i+i{margin-left:20px;position:relative}
+#track i+i::before{content:"";position:absolute;right:calc(100% + 2px);top:6px;width:20px;height:2px;background:#777a81}
+#track .ok{background:#fff;border-color:#fff}
+#track .ok::before{background:#fff!important}
+#track .now{background:var(--y);border-color:var(--y)}
+.sw{display:flex;border:1px solid #66686e;border-radius:99px;padding:3px}
+button{font:inherit;font-size:15px;color:#fff;background:none;border:0;border-radius:99px;min-height:40px;padding:0 16px;cursor:pointer;white-space:nowrap}
+button:hover{background:#34363b}
+button[aria-pressed=true]{background:var(--y);color:#17181b}
+button:focus-visible,a:focus-visible{outline:2px solid var(--y);outline-offset:3px}
+.fig{position:relative;flex:1;margin:22px 0 16px;min-height:280px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig g{cursor:default}
+.fig circle{transition:fill .35s,stroke .2s}
+.fig g:hover .ring{stroke:var(--y)}
+#cap{min-height:1.5em;margin:0;color:#c9cace;max-width:none}
+/* below the fold */
+.about{grid-column:span 5;position:sticky;top:0;align-self:start;padding:clamp(40px,6.5vw,104px) clamp(18px,1.8vw,28px) 32px}
+.lead{font-size:clamp(23px,2.35vw,35px);line-height:1.24;letter-spacing:-.02em;max-width:20em;margin:0 0 .7em;text-wrap:pretty}
+.right{grid-column:span 7}
+.list{padding:clamp(40px,6.5vw,104px) clamp(18px,1.8vw,28px) clamp(40px,5vw,80px)}
+.list h2{font-size:17px;letter-spacing:0;font-weight:400;color:var(--soft);margin:0 0 12px}
+details+h2{margin-top:clamp(40px,4.5vw,68px)!important}
+details{border-top:1px solid #a9aaa8}
+summary{display:grid;grid-template-columns:22px 1fr auto;gap:18px;align-items:center;padding:20px 0;cursor:pointer;list-style:none;font-size:clamp(21px,2.1vw,31px);line-height:1.12;letter-spacing:-.025em;font-weight:500}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:22px;height:22px;border:2px solid var(--ink);border-radius:50%}
+details[open] summary::before,summary:hover::before{background:var(--ink)}
+summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+summary span{font-size:16px;letter-spacing:0;font-weight:400;color:var(--soft);white-space:nowrap}
+details p{margin:0 0 14px 40px;font-size:18px;max-width:34em}
+details p:last-child{margin-bottom:30px}
+.dark{background:var(--ink);color:#fff;text-decoration:none;justify-content:space-between;min-height:240px}
+.dark:hover{background:#2b2d32}
+.dark svg{width:64px;align-self:end}
+@media(max-width:1000px){
+.top h2{font-size:22px}
+button{padding:0 12px}
+}
+@media(max-width:640px){
+.grid>*{grid-column:1/-1!important}
+.me{--p:126vw}
+.data{height:auto;max-height:none}
+.fig{flex:none;height:108vw}
+.about{position:static;padding-bottom:12px}
+summary{gap:12px}
+details p{margin-left:34px}
+}
+@media(prefers-reduced-motion:reduce){.fig circle{transition:none}}
+</style>
+</head>
+<body>
+<main class="grid">
+  <header class="t me">
+    <h1>Niklas Nordman</h1>
+    <p class="slogan">Exploring data and analytics, building with AI.</p>
+    <img src="portrait-cut.webp" alt="Niklas Nordman" width="900" height="966">
+  </header>
+
+  <section class="t data">
+    <div class="top">
+      <div><h2>Current project: SQL analytics agent</h2><p id="res"></p></div>
+      <div class="sw"><button id="b0" aria-pressed="false">Single attempt</button><button id="b1" aria-pressed="true">Agent</button></div>
+    </div>
+    <div class="fig"><svg id="dots" role="img" aria-label="99 test answers, filled when right"></svg></div>
+    <p id="cap" aria-live="polite"></p>
+    <div class="prog"><p id="step"></p><div id="track"></div></div>
+  </section>
+
+  <section class="about">
+    <p class="lead">I know software from both sides: building it and selling it.</p>
+    <p class="lead">I’m a software salesman and an engineer based in Turku, Finland.</p>
+  </section>
+
+  <div class="right">
+  <div class="list">
+    <!-- To add something, copy one <details> row. A new group starts with an <h2>. -->
+    <h2>Projects</h2>
+    <details open><summary>SQL analytics agent<span>2026</span></summary>
+      <p>Ask a question in plain English and the agent writes the SQL, runs it and corrects its own errors. It uses a small local model, so no data leaves the machine.</p>
+      <p>I tested it on 33 questions, three tries each. Queries that failed to run dropped from 23 to none. The gain costs about three times as many tokens.</p>
+    </details>
+    <details><summary>AI workspace in plain text<span>2026</span></summary>
+      <p>A folder of Markdown notes that gives an AI agent the same context every time, on desktop and phone. Seven reusable commands handle recurring work such as summarising course material.</p>
+    </details>
+    <h2>Work and studies</h2>
+    <details><summary>Taito Learning<span>Work</span></summary>
+      <p>Digital marketing and sales specialist at a SaaS company that makes digital learning tools for schools.</p>
+      <p>I have built dozens of web, CRM and email automations that save more than 100 hours of work a year. I also maintain and develop the company’s websites, among other things.</p>
+    </details>
+    <details><summary>Turku School of Economics<span>Studies</span></summary>
+      <p>I’m studying for a master’s in Information Systems, with a focus on data management and analytics.</p>
+    </details>
+  </div>
+  <a class="t dark" href="https://www.linkedin.com/in/niklas-nordman/">
+    <h2>Contact me on LinkedIn</h2>
+    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M10 54L52 12M18 12H52V46"/></svg>
+  </a>
+  </div>
+</main>
+<script>
+{
+// 33 questions x 3 tries, from the project's own test logs (2 December 2026)
+const runs=["111111111111010000101111111111111111101110001010111000000111000010111010000111111001011000111100000","111111111111111000111111111111111111111111011000111111100111000111111001010111111000101000111111110"];
+const Q=["How many customers are there?","How many tracks cost more than 0.99?","Which employees are sales support agents?","How many customers are there in each country?","How much was invoiced in 2013?","What is the average track length in minutes?","How many invoices were billed to Finland?","What are the five longest tracks?","What genres are there?","What is the average invoice total?","What is the revenue by country?","Which artist has the most albums?","How many tracks are in each genre?","Who are the five highest-spending customers?","How much revenue did each sales agent bring in?","How many tracks are in the Grunge playlist?","Which album has the most tracks?","What is the revenue by genre?","Which media type sold the most units?","How many customers bought a jazz track?","Which year grew the fastest?","Which country has the highest spend per customer?","Who has the most direct reports?","Which genre earned the most in the USA?","What share of revenue comes from the top ten customers?","How many tracks have never been sold?","Which month had the highest revenue?","How many customers spend more than average?","What is each sales agent's average invoice?","Which album runs the longest?","What was the profit margin in 2012? (not in the data)","Who rated a product below 3? (not in the data)","How often were tracks streamed in 2013? (not in the data)"];
+const $=i=>document.getElementById(i),S=$('dots');let mode=1;
+const rest='Each group of three circles is one question, asked three times. Point at or tap one to read it.';
+const right=t=>[...t].filter(c=>c==='1').length;
+const score=m=>`${right(runs[m])} of 99 test answers right ${m?'with the agent':'with one attempt'}`;
+const answer=(q,m)=>`${Q[q]} Right ${right(runs[m].slice(q*3,q*3+3))} of 3 times.`;
+// reserve room for the longest text, so the circles never move when the text changes
+const reserve=(el,texts)=>{const now=el.textContent;el.style.minHeight=0;
+  const h=Math.max(...texts.map(t=>{el.textContent=t;return el.getBoundingClientRect().height}));
+  el.textContent=now;el.style.minHeight=Math.ceil(h)+'px'};
+const fit=()=>{reserve($('cap'),[rest,...Q.map((_,q)=>answer(q,1))]);reserve($('res'),[score(0),score(1)])};
+const draw=()=>{
+  const W=S.clientWidth,H=S.clientHeight;if(!W)return;
+  const wide=W/H>1,C=wide?11:9,R=wide?9:11,dx=W/C,dy=H/R,r=Math.min(dx,dy)*.36;
+  // neighbours in a group sit slightly closer than neighbouring groups
+  const at=(q,t)=>wide?[(q%11+.5)*dx,(Math.floor(q/11)*3+1.5+(t-1)*.94)*dy]:[((q%3)*3+1.5+(t-1)*.94)*dx,(Math.floor(q/3)+.5)*dy];
+  S.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  S.innerHTML=Q.map((_,q)=>{
+    const v=[0,1,2].map(t=>runs[mode][q*3+t]==='1'),p=[0,1,2].map(t=>at(q,t));
+    const a=p[0],b=p[2];
+    return `<g data-q="${q}"><path d="M${a}L${b}" stroke="transparent" stroke-width="${r*2.4}" stroke-linecap="round"/>`+
+      [0,1].map(t=>v[t]&&v[t+1]?`<path d="M${p[t]}L${p[t+1]}" stroke="#fff" stroke-width="2"/>`:'').join('')+
+      p.map((c,t)=>`<circle class="ring" cx="${c[0]}" cy="${c[1]}" r="${r}" fill="${v[t]?'#fff':'#17181b'}" stroke="${v[t]?'#fff':'#777a81'}" stroke-width="2"/>`).join('')+'</g>'}).join('');
+};
+const set=m=>{mode=m;$('b0').setAttribute('aria-pressed',m===0);$('b1').setAttribute('aria-pressed',m===1);
+  $('res').textContent=score(m);$('cap').textContent=rest;draw()};
+$('b0').onclick=()=>set(0);$('b1').onclick=()=>set(1);
+const tell=e=>{const g=e.target.closest('g');if(g)$('cap').textContent=answer(+g.dataset.q,mode)};
+S.addEventListener('pointerover',tell);S.addEventListener('click',tell);
+S.addEventListener('pointerleave',()=>{$('cap').textContent=rest});
+set(1);
+// where the current project stands: update the list and the number of finished steps
+const steps=['Plan','Test questions','Baseline','Agent','Error analysis','Safety tests','Release'],done=5;
+$('step').textContent='Next step: '+steps[done].toLowerCase();
+$('track').innerHTML=steps.map((n,i)=>`<i title="${n}" class="${i<done?'ok':i===done?'now':''}"></i>`).join('');
+const ro=new ResizeObserver(draw);ro.observe(S);
+let wide0=0;const rw=new ResizeObserver(()=>{const w=$('cap').clientWidth;if(w!==wide0){wide0=w;fit()}});rw.observe($('cap'));
+document.fonts.ready.then(fit);
+}
+</script>
+</body>
+</html>
