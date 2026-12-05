@@ -4,7 +4,7 @@ Usage, from the repo root:
     python -I tools/build_journal.py <draft.md> [<draft.md> ...]
 
 Writes journal/<slug>/index.html for lang: en and journal/<slug>/fi/index.html
-for lang: fi. The cover image is not copied; put it at journal/<slug>/cover.png.
+for lang: fi, then rebuilds the list of all posts in journal/index.html. The cover image is not copied; put it at journal/<slug>/cover.png.
 Supports the Markdown the drafts use: ## headings, paragraphs, - and 1. lists,
 ``` code blocks, **bold**, *italic*, `code` and bare https links. A ```prompt
 block becomes a box with a copy button (id="prompt", so /journal/<slug>/#prompt links to it).
@@ -18,10 +18,10 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 UI = {
     "en": {"other": "fi", "other_label": "Suomeksi", "back": "Front page",
-           "copy": "Copy prompt", "copied": "Copied",
+           "copy": "Copy prompt", "copied": "Copied", "all": "All posts",
            "date": lambda y, m, d: f"{d} {MONTHS[m - 1]} {y}"},
     "fi": {"other": "en", "other_label": "In English", "back": "Etusivu",
-           "copy": "Kopioi prompti", "copied": "Kopioitu",
+           "copy": "Kopioi prompti", "copied": "Kopioitu", "all": "Kaikki kirjoitukset",
            "date": lambda y, m, d: f"{d}.{m}.{y}"},
 }
 
@@ -132,18 +132,60 @@ for (const b of document.querySelectorAll('.prompt .copy')) b.onclick = async ()
 </head>
 <body>
 <main class="post">
-<nav><a href="/">Niklas Nordman</a><a href="{url(other)}" hreflang="{other}" lang="{other}">{ui['other_label']}</a></nav>
-<p class="kicker">Journal · <time datetime="{meta['date']}">{ui['date'](y, m, d)}</time></p>
+<nav><a href="/">Niklas Nordman</a><span><a href="/journal/">Journal</a><a href="{url(other)}" hreflang="{other}" lang="{other}">{ui['other_label']}</a></span></nav>
+<p class="kicker"><a href="/journal/">Journal</a> · <time datetime="{meta['date']}">{ui['date'](y, m, d)}</time></p>
 <h1>{e(meta['title'])}</h1>
 <img class="cover" src="{cover}" alt="{e(meta['image_alt'])}" width="1376" height="768">
 <article>
 {article}
 </article>
-<footer><a href="/">← {ui['back']}</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></footer>
+<footer><a href="/journal/">← {ui['all']}</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></footer>
 </main>
 {script}</body>
 </html>
 """
+
+
+def journal_index():
+    """List every built English post, newest first, read back from the post pages themselves."""
+    rows = []
+    for post in (ROOT / "journal").glob("*/index.html"):
+        h = post.read_text(encoding="utf-8")
+        get = lambda pattern: html.unescape(re.search(pattern, h).group(1))
+        date = get(r'<time datetime="([^"]+)"')
+        y, m, d = (int(x) for x in date.split("-"))
+        slug = post.parent.name
+        fi = f' · <a href="/journal/{slug}/fi/" hreflang="fi" lang="fi">Lue suomeksi</a>' if (post.parent / "fi" / "index.html").exists() else ""
+        rows.append((date, f"""<li><time datetime="{date}">{UI['en']['date'](y, m, d)}</time>
+<h2><a href="/journal/{slug}/">{html.escape(get(r'<meta property="og:title" content="([^"]+)"'))}</a></h2>
+<p>{html.escape(get(r'<meta name="description" content="([^"]+)"'))}{fi}</p></li>"""))
+    items = "\n".join(r for _, r in sorted(rows, reverse=True))
+    intro = "Short write-ups of small improvements to how I work with data and AI. Each post ends with a prompt you can copy into your own agent."
+    (ROOT / "journal" / "index.html").write_text(f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journal – Niklas Nordman</title>
+<meta name="description" content="{intro}">
+<link rel="canonical" href="{SITE}/journal/">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/journal/journal.css">
+</head>
+<body>
+<main class="post">
+<nav><a href="/">Niklas Nordman</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></nav>
+<h1>Journal</h1>
+<p class="lede">{intro}</p>
+<ol class="entries">
+{items}
+</ol>
+</main>
+</body>
+</html>
+""", encoding="utf-8", newline="\n")
+    print("journal/index.html")
 
 
 for src in sys.argv[1:]:
@@ -152,3 +194,5 @@ for src in sys.argv[1:]:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page(meta, body), encoding="utf-8", newline="\n")
     print(out.relative_to(ROOT))
+
+journal_index()

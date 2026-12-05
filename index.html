@@ -40,6 +40,16 @@ p:last-child{margin-bottom:0}
 #track .ok{background:#fff;border-color:#fff}
 #track .ok::before{background:#fff!important}
 #track .now{background:var(--y);border-color:var(--y)}
+#track i{cursor:default;flex:none}
+#track i:focus-visible{outline:2px solid var(--y);outline-offset:3px}
+.prog{container-type:inline-size}
+/* when the text and the timeline no longer fit side by side, the timeline goes first */
+@container (width < 590px){#track{order:-1}}
+#step{flex:1 1 16em;color:#fff}
+#step b{font-weight:500;color:var(--y)}
+#step .hint{color:#8b8d93}
+/* every text a box can show sits hidden in the same grid cell, so the box keeps the height of its longest text */
+.stack{display:grid}.stack>span{grid-area:1/1}.ghost{visibility:hidden}
 .sw{display:flex;border:1px solid #66686e;border-radius:99px;padding:3px}
 button{font:inherit;font-size:15px;color:#fff;background:none;border:0;border-radius:99px;min-height:40px;padding:0 16px;cursor:pointer;white-space:nowrap}
 button:hover{background:#34363b}
@@ -49,7 +59,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--y);outline-offset:3
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .fig g{cursor:default}
 .fig circle{transition:fill .35s,stroke .2s}
-.fig g:hover .ring{stroke:var(--y)}
+.fig g{transition:opacity .2s}
+.fig svg.focus g:not(.on){opacity:.28}
 #cap{min-height:1.5em;margin:0;color:#c9cace;max-width:none}
 /* below the fold */
 .about{grid-column:span 5;position:sticky;top:0;align-self:start;padding:clamp(40px,6.5vw,104px) clamp(18px,1.8vw,28px) 32px}
@@ -67,6 +78,9 @@ summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 summary span{font-size:16px;letter-spacing:0;font-weight:400;color:var(--soft);white-space:nowrap}
 details p{margin:0 0 14px 40px;font-size:18px;max-width:34em}
 details p:last-child{margin-bottom:30px}
+.links{position:relative;z-index:1;display:flex;gap:20px;font-size:17px}
+.links a,.list h2 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+.links a:hover,.list h2 a:hover{text-decoration-thickness:2px}
 details a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 details a:hover{text-decoration-thickness:2px}
 .dark{background:var(--ink);color:#fff;text-decoration:none;justify-content:space-between;min-height:240px}
@@ -93,12 +107,13 @@ details p{margin-left:34px}
   <header class="t me">
     <h1>Niklas Nordman</h1>
     <p class="slogan">Exploring data and analytics, building with AI.</p>
+    <nav class="links"><a href="/journal/">Journal</a></nav>
     <img src="portrait-cut.webp" alt="Niklas Nordman" width="900" height="966">
   </header>
 
   <section class="t data">
     <div class="top">
-      <div><h2>Current project: SQL analytics agent</h2><p id="res"></p></div>
+      <div><h2>Latest project: SQL analytics agent</h2><p id="res"></p></div>
       <div class="sw"><button id="b0" aria-pressed="false">Single attempt</button><button id="b1" aria-pressed="true">Agent</button></div>
     </div>
     <div class="fig"><svg id="dots" role="img" aria-label="99 test answers, filled when right"></svg></div>
@@ -118,11 +133,12 @@ details p{margin-left:34px}
     <details open><summary>SQL analytics agent<span>2026</span></summary>
       <p>Ask a question in plain English and the agent writes the SQL, runs it and corrects its own errors. It uses a small local model, so no data leaves the machine.</p>
       <p>I tested it on 33 questions, three tries each. Queries that failed to run dropped from 23 to none. The gain costs about three times as many tokens.</p>
+      <p>On a second database built from Finnish open statistics, the gain did not carry over. <a href="https://github.com/devniklasnordman/sql-analytics-agent">Code and results on GitHub</a></p>
     </details>
     <details><summary>AI workspace in plain text<span>2026</span></summary>
       <p>A folder of Markdown notes that gives an AI agent the same context every time, on desktop and phone. Seven reusable commands handle recurring work such as summarising course material.</p>
     </details>
-    <h2>Journal</h2>
+    <h2><a href="/journal/">Journal</a></h2>
     <details><summary>How I made Claude Code and Antigravity share one set of instructions<span>Dec 2026</span></summary>
       <p>My AI instructions lived in two places and had started to drift. A folder-structure method from a 2026 paper fixed it with one file and a few pointers.</p>
       <p><a href="/journal/one-instruction-file-for-two-ai-agents/">Read the post</a> · <a href="/journal/one-instruction-file-for-two-ai-agents/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>
@@ -146,16 +162,32 @@ details p{margin-left:34px}
 // 33 questions x 3 tries, from the project's own test logs (2 December 2026)
 const runs=["111111111111010000101111111111111111101110001010111000000111000010111010000111111001011000111100000","111111111111111000111111111111111111111111011000111111100111000111111001010111111000101000111111110"];
 const Q=["How many customers are there?","How many tracks cost more than 0.99?","Which employees are sales support agents?","How many customers are there in each country?","How much was invoiced in 2013?","What is the average track length in minutes?","How many invoices were billed to Finland?","What are the five longest tracks?","What genres are there?","What is the average invoice total?","What is the revenue by country?","Which artist has the most albums?","How many tracks are in each genre?","Who are the five highest-spending customers?","How much revenue did each sales agent bring in?","How many tracks are in the Grunge playlist?","Which album has the most tracks?","What is the revenue by genre?","Which media type sold the most units?","How many customers bought a jazz track?","Which year grew the fastest?","Which country has the highest spend per customer?","Who has the most direct reports?","Which genre earned the most in the USA?","What share of revenue comes from the top ten customers?","How many tracks have never been sold?","Which month had the highest revenue?","How many customers spend more than average?","What is each sales agent's average invoice?","Which album runs the longest?","What was the profit margin in 2012? (not in the data)","Who rated a product below 3? (not in the data)","How often were tracks streamed in 2013? (not in the data)"];
-const $=i=>document.getElementById(i),S=$('dots');let mode=1;
+const $=i=>document.getElementById(i),S=$('dots');let mode=1,base=1,on=-1;
 const rest='Each group of three circles is one question, asked three times. Point at or tap one to read it.';
 const right=t=>[...t].filter(c=>c==='1').length;
 const score=m=>`${right(runs[m])} of 99 test answers right ${m?'with the agent':'with one attempt'}`;
 const answer=(q,m)=>`${Q[q]} Right ${right(runs[m].slice(q*3,q*3+3))} of 3 times.`;
-// reserve room for the longest text, so the circles never move when the text changes
-const reserve=(el,texts)=>{const now=el.textContent;el.style.minHeight=0;
-  const h=Math.max(...texts.map(t=>{el.textContent=t;return el.getBoundingClientRect().height}));
-  el.textContent=now;el.style.minHeight=Math.ceil(h)+'px'};
-const fit=()=>{reserve($('cap'),[rest,...Q.map((_,q)=>answer(q,1))]);reserve($('res'),[score(0),score(1)])};
+// The project's step log. A finished step keeps its line, so the history stays when the next step lands.
+// Add a step: append a line and raise done. Source: the project's case study.
+const steps=[
+  ['Plan','2 Dec 2026','Picked the project: evals first, then the agent, on the Chinook sample database.'],
+  ['Test questions','2 Dec 2026','33 questions with checked answers, and a grader that accepts any correct query.'],
+  ['Baseline','2 Dec 2026','One attempt without a loop: 60.6% of answers right.'],
+  ['Agent','2 Dec 2026','A loop that runs its own SQL and fixes errors: 75.8% right, at 3.2 times the tokens.'],
+  ['Error analysis','2 Dec 2026','Tried SQLite hints on both systems. No clear gain, so the change was dropped.'],
+  ['Safety tests','5 Dec 2026','The tools blocked 15 of 15 attacks, but instructions hidden in the data still worked.'],
+  ['Release','5 Dec 2026','Code, README and MIT licence published on GitHub.'],
+  ['Second database','5 Dec 2026','On Finnish open statistics the gain did not carry over: 59.3% against 64.8%.']
+],done=8;
+const chartOf={2:0,3:1}; // steps whose results the chart shows: Baseline = one attempt, Agent = agent
+const hint=`<span class="hint">${done} steps done. Point at or tap one to see what it produced.</span>`;
+const stepText=i=>`<b>${steps[i][0]} · ${steps[i][1]}</b> ${steps[i][2]}`;
+// texts are stacked once, so nothing moves when they change, on load, on resize or on hover
+const stack=(el,texts)=>{el.classList.add('stack');el.innerHTML='<span></span>'+texts.map(t=>`<span class="ghost" aria-hidden="true">${t}</span>`).join('')};
+const put=(el,h)=>{el.firstChild.innerHTML=h};
+stack($('cap'),[rest,...Q.map((_,q)=>answer(q,0)),...Q.map((_,q)=>answer(q,1))]);
+stack($('res'),[score(0),score(1)]);
+stack($('step'),[hint,...steps.map((_,i)=>stepText(i))]);
 const draw=()=>{
   const W=S.clientWidth,H=S.clientHeight;if(!W)return;
   const wide=W/H>1,C=wide?11:9,R=wide?9:11,dx=W/C,dy=H/R,r=Math.min(dx,dy)*.36;
@@ -165,24 +197,32 @@ const draw=()=>{
   S.innerHTML=Q.map((_,q)=>{
     const v=[0,1,2].map(t=>runs[mode][q*3+t]==='1'),p=[0,1,2].map(t=>at(q,t));
     const a=p[0],b=p[2];
-    return `<g data-q="${q}"><path d="M${a}L${b}" stroke="transparent" stroke-width="${r*2.4}" stroke-linecap="round"/>`+
+    return `<g data-q="${q}" class="${q===on?'on':''}"><path d="M${a}L${b}" stroke="transparent" stroke-width="${r*2.4}" stroke-linecap="round"/>`+
       [0,1].map(t=>v[t]&&v[t+1]?`<path d="M${p[t]}L${p[t+1]}" stroke="#fff" stroke-width="2"/>`:'').join('')+
-      p.map((c,t)=>`<circle class="ring" cx="${c[0]}" cy="${c[1]}" r="${r}" fill="${v[t]?'#fff':'#17181b'}" stroke="${v[t]?'#fff':'#777a81'}" stroke-width="2"/>`).join('')+'</g>'}).join('');
+      p.map((c,t)=>`<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="${v[t]?'#fff':'#17181b'}" stroke="${v[t]?'#fff':'#777a81'}" stroke-width="2"/>`).join('')+'</g>'}).join('');
 };
 const set=m=>{mode=m;$('b0').setAttribute('aria-pressed',m===0);$('b1').setAttribute('aria-pressed',m===1);
-  $('res').textContent=score(m);$('cap').textContent=rest;draw()};
-$('b0').onclick=()=>set(0);$('b1').onclick=()=>set(1);
-const tell=e=>{const g=e.target.closest('g');if(g)$('cap').textContent=answer(+g.dataset.q,mode)};
+  put($('res'),score(m));put($('cap'),on<0?rest:answer(on,m));draw()};
+$('b0').onclick=()=>{base=0;set(0)};$('b1').onclick=()=>{base=1;set(1)};
+// the question you point at stays bright, the others fade
+const focus=q=>{on=q;S.classList.toggle('focus',q>=0);
+  for(const g of S.children)g.classList.toggle('on',+g.dataset.q===q);put($('cap'),q<0?rest:answer(q,mode))};
+const tell=e=>{const g=e.target.closest('g');if(g)focus(+g.dataset.q)};
 S.addEventListener('pointerover',tell);S.addEventListener('click',tell);
-S.addEventListener('pointerleave',()=>{$('cap').textContent=rest});
+S.addEventListener('pointerleave',()=>focus(-1));
 set(1);
-// where the current project stands: update the list and the number of finished steps
-const steps=['Plan','Test questions','Baseline','Agent','Error analysis','Safety tests','Release'],done=5;
-$('step').textContent='Next step: '+steps[done].toLowerCase();
-$('track').innerHTML=steps.map((n,i)=>`<i title="${n}" class="${i<done?'ok':i===done?'now':''}"></i>`).join('');
-const ro=new ResizeObserver(draw);ro.observe(S);
-let wide0=0;const rw=new ResizeObserver(()=>{const w=$('cap').clientWidth;if(w!==wide0){wide0=w;fit()}});rw.observe($('cap'));
-document.fonts.ready.then(fit);
+// the step log under the chart; Baseline and Agent also switch the chart to their own results
+const showStep=i=>{put($('step'),i<0?hint:stepText(i));
+  [...$('track').children].forEach((el,j)=>el.classList.toggle('now',j===i));
+  const m=i in chartOf?chartOf[i]:base;if(m!==mode)set(m)};
+$('track').innerHTML=steps.map(([n],i)=>`<i tabindex="${i<done?0:-1}" role="img" aria-label="${n}" class="${i<done?'ok':''}"></i>`).join('');
+const pick=e=>{const el=e.target.closest('#track i');if(!el)return;const i=[...$('track').children].indexOf(el);
+  if(i>=done)return;if(e.type==='click'&&i in chartOf)base=chartOf[i];showStep(i)};
+['pointerover','click','focusin'].forEach(t=>$('track').addEventListener(t,pick));
+$('track').addEventListener('pointerleave',()=>showStep(-1));
+$('track').addEventListener('focusout',()=>showStep(-1));
+showStep(-1);
+new ResizeObserver(draw).observe(S);
 }
 </script>
 </body>
