@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How I made Claude Code and Antigravity share one set of instructions – Niklas Nordman</title>
+<meta name="description" content="My AI instructions lived in two places and had started to drift. A folder-structure method from a 2026 paper fixed it with one file and a few pointers.">
+<link rel="canonical" href="https://niklasnordman.com/journal/one-instruction-file-for-two-ai-agents/">
+<link rel="alternate" hreflang="en" href="https://niklasnordman.com/journal/one-instruction-file-for-two-ai-agents/">
+<link rel="alternate" hreflang="fi" href="https://niklasnordman.com/journal/one-instruction-file-for-two-ai-agents/fi/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How I made Claude Code and Antigravity share one set of instructions">
+<meta property="og:description" content="My AI instructions lived in two places and had started to drift. A folder-structure method from a 2026 paper fixed it with one file and a few pointers.">
+<meta property="og:image" content="https://niklasnordman.com/journal/one-instruction-file-for-two-ai-agents/cover.png">
+<meta property="og:url" content="https://niklasnordman.com/journal/one-instruction-file-for-two-ai-agents/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/journal/journal.css">
+</head>
+<body>
+<main class="post">
+<nav><a href="/">Niklas Nordman</a><a href="/journal/one-instruction-file-for-two-ai-agents/fi/" hreflang="fi" lang="fi">Suomeksi</a></nav>
+<p class="kicker">Journal · <time datetime="2026-12-05">5 December 2026</time></p>
+<h1>How I made Claude Code and Antigravity share one set of instructions</h1>
+<img class="cover" src="/journal/one-instruction-file-for-two-ai-agents/cover.png" alt="Flat diagram where one document with a yellow marker connects by right-angled lines to two identical nodes holding the Claude and Antigravity logos and to a row of folders marked with the Obsidian logo" width="1376" height="768">
+<article>
+<p>I keep my study notes, a small knowledge base and my portfolio work in one Obsidian vault. It started as a Claude Code setup: one <code>CLAUDE.md</code> file with my rules and a handful of custom commands. Later I added Google Antigravity, Google's agent-based development environment that runs on Gemini models, so I could work on the same folder from both sides. Both agents now read the same folder. Until this week, though, they weren't really reading the same instructions, and I only noticed once the copies had already started to differ.</p>
+<h2>The problem: the same rules in two places</h2>
+<p>The vault had grown the way most setups do, one useful addition at a time:</p>
+<ul><li>All rules lived in <code>CLAUDE.md</code>. For Antigravity, <code>AGENTS.md</code> just said "go read CLAUDE.md".</li><li>My seven custom skills (study synthesis, video summaries, portfolio case studies and so on) existed twice: once as Claude slash commands in <code>.claude/commands/</code>, once as Antigravity skills in <code>.agent/skills/</code>, copied over when I added Antigravity.</li><li>The copies had already drifted. Small things, like how each one handled arguments, but the direction was clear.</li><li>No folder explained itself. An agent had to open files to work out what a folder was for, and nothing told it what to leave alone.</li></ul>
+<p>None of this was broken. But every improvement meant remembering to edit two files, and every new session started with an agent guessing where things lived.</p>
+<h2>The change: one source, pointers everywhere else</h2>
+<p>I had just read <em>Interpretable Context Methodology: Folder Structure as Agent Architecture</em> (Van Clief &amp; McDermott, 2026). Its core idea is that for sequential, human-reviewed AI work, folder structure can do the job an orchestration framework would: numbered folders give order, small Markdown files tell the agent what each folder is for, and the agent loads only what the current task needs. The authors also publish a skill, <code>icm-architect</code>, that applies these rules to an existing folder.</p>
+<p>I applied the parts that fit a personal vault and skipped the rest:</p>
+<p><strong>Before</strong></p>
+<pre><code>CLAUDE.md                 ← all rules
+AGENTS.md                 ← "read CLAUDE.md"
+.claude/commands/*.md     ← 7 skills
+.agent/skills/*/SKILL.md  ← the same 7 skills, copied</code></pre>
+<p><strong>After</strong></p>
+<pre><code>AGENTS.md                 ← the only source of rules (57 lines, mostly routing)
+CLAUDE.md                 ← @AGENTS.md
+GEMINI.md                 ← @./AGENTS.md (for the Gemini CLI)
+.agent/skills/*/SKILL.md  ← the only source of each skill
+.claude/commands/*.md     ← one-line pointers to the skills
+02-Osaaminen/CONTEXT.md   ← what this folder is for, what not to load
+03-Portfolio/CONTEXT.md
+…</code></pre>
+<p>Each <code>CONTEXT.md</code> is about 15 lines. It states the folder's one job, what's in it and how files are named, which skill writes there, and what an agent should <em>not</em> load. I also added two rules to <code>AGENTS.md</code>: load only what the target folder's <code>CONTEXT.md</code> names, and put new content into a numbered folder, never the root.</p>
+<h2>What it changes in practice</h2>
+<ul><li><strong>One edit reaches both agents.</strong> If I change a rule or a skill, Claude Code and Antigravity both pick it up. There's nothing left to drift.</li><li><strong>Less unneeded context.</strong> A skill that writes study notes no longer has a reason to read portfolio drafts or unrelated folders. The paper's example workflow drops from roughly 42k tokens of mixed context to 2–8k per step. I haven't measured my own vault yet, but the mechanism is the same.</li><li><strong>New sessions start faster.</strong> "Summarize this video into my notes" now resolves through one routing table and one folder file, so I don't have to explain the setup again.</li><li><strong>Fixes stick.</strong> The paper's "edit the source, not the output" principle is now a written rule. If I keep correcting the same thing in a skill's output, the fix goes into the skill.</li></ul>
+<p>Daily use stayed the same: same commands, same folders, and the same "show me before saving" step.</p>
+<h2>Try this</h2>
+<ol><li><strong>Pick one entry file.</strong> Use <code>AGENTS.md</code> and make every tool-specific file (<code>CLAUDE.md</code>, <code>GEMINI.md</code>) a one-line pointer to it.</li><li><strong>Find your duplicates.</strong> Any instruction that exists twice gets one home, and the other copy becomes a link.</li><li><strong>Give each working folder a 10–15 line <code>CONTEXT.md</code>:</strong> its job, its contents, who writes there, and what not to load.</li></ol>
+<h2>Copy the prompt</h2>
+<p>Paste this into your own agent. It maps your setup first and changes nothing until you approve the plan.</p>
+<div class="prompt" id="prompt"><button type="button" class="copy">Copy prompt</button><pre><code>I use more than one AI agent on the same folder (for example Claude Code and Antigravity, Gemini CLI, Codex or Cursor). Restructure the folder so every agent reads the same instructions from one place.
+
+1. Inventory first and change nothing yet. List every instruction file (CLAUDE.md, AGENTS.md, GEMINI.md, Cursor rules and so on), every custom command or skill, and every instruction that exists in more than one place. Point out where copies already differ.
+2. Propose a plan and wait for my approval:
+   - AGENTS.md becomes the only source of rules. Keep it under about 60 lines: who I am, how to work, and a table of where things live. It routes; it does not hold content.
+   - Tool-specific files become one-line pointers: CLAUDE.md contains `@AGENTS.md`, GEMINI.md contains `@./AGENTS.md`.
+   - Each duplicated skill or command keeps one source file, and every other copy becomes a short pointer to it.
+   - Each working folder gets a CONTEXT.md of 10–15 lines: its one job, what is in it and how files are named, what writes there, and what an agent should not load.
+3. After I approve, apply the plan. Back up every file you change, delete nothing, and keep my existing commands working.
+4. Finish with a short report: files changed, duplicates removed, and anything you could not verify.</code></pre></div>
+<h2>Sources</h2>
+<ul><li>Van Clief, J., &amp; McDermott, D. (2026). <em>Interpretable Context Methodology: Folder Structure as Agent Architecture</em>. arXiv:2603.16021. <a href="https://arxiv.org/abs/2603.16021">https://arxiv.org/abs/2603.16021</a></li><li>RinDig/icm-architect (MIT): <a href="https://github.com/RinDig/icm-architect">https://github.com/RinDig/icm-architect</a></li></ul>
+</article>
+<footer><a href="/">← Front page</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></footer>
+</main>
+<script>
+for (const b of document.querySelectorAll('.prompt .copy')) b.onclick = async () => {
+  await navigator.clipboard.writeText(b.nextElementSibling.textContent);
+  b.textContent = 'Copied'; b.classList.add('done');
+  setTimeout(() => { b.textContent = 'Copy prompt'; b.classList.remove('done'); }, 2000);
+};
+</script>
+</body>
+</html>

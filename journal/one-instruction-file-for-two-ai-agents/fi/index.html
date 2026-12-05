@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yksi ohjetiedosto kahdelle AI-agentille: Claude Code ja Antigravity samoilla säännöillä – Niklas Nordman</title>
+<meta name="description" content="AI-ohjeeni olivat kahdessa paikassa ja olivat jo alkaneet erkaantua. Vuoden 2026 tutkimuksen kansiomalli korjasi sen yhdellä tiedostolla ja osoittimilla.">
+<link rel="canonical" href="https://niklasnordman.com/journal/one-instruction-file-for-two-ai-agents/fi/">
+<link rel="alternate" hreflang="fi" href="https://niklasnordman.com/journal/one-instruction-file-for-two-ai-agents/fi/">
+<link rel="alternate" hreflang="en" href="https://niklasnordman.com/journal/one-instruction-file-for-two-ai-agents/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Yksi ohjetiedosto kahdelle AI-agentille: Claude Code ja Antigravity samoilla säännöillä">
+<meta property="og:description" content="AI-ohjeeni olivat kahdessa paikassa ja olivat jo alkaneet erkaantua. Vuoden 2026 tutkimuksen kansiomalli korjasi sen yhdellä tiedostolla ja osoittimilla.">
+<meta property="og:image" content="https://niklasnordman.com/journal/one-instruction-file-for-two-ai-agents/cover.png">
+<meta property="og:url" content="https://niklasnordman.com/journal/one-instruction-file-for-two-ai-agents/fi/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/journal/journal.css">
+</head>
+<body>
+<main class="post">
+<nav><a href="/">Niklas Nordman</a><a href="/journal/one-instruction-file-for-two-ai-agents/" hreflang="en" lang="en">In English</a></nav>
+<p class="kicker">Journal · <time datetime="2026-12-05">5.12.2026</time></p>
+<h1>Yksi ohjetiedosto kahdelle AI-agentille: Claude Code ja Antigravity samoilla säännöillä</h1>
+<img class="cover" src="/journal/one-instruction-file-for-two-ai-agents/cover.png" alt="Litteä kaavio, jossa yksi keltaisella merkitty dokumentti yhdistyy suorakulmaisilla viivoilla kahteen samanlaiseen noodiin, joissa ovat Clauden ja Antigravityn logot, sekä Obsidianin logolla merkittyyn kansiorivistöön" width="1376" height="768">
+<article>
+<p>Pidän opintomuistiinpanot, pienen tietopankin ja portfoliotyöt yhdessä Obsidian-holvissa. Se alkoi Claude Code -ympäristönä: yksi <code>CLAUDE.md</code>-tiedosto säännöille ja kourallinen omia komentoja. Myöhemmin otin rinnalle Googlen Antigravityn, joka on Googlen agenttipohjainen kehitysympäristö ja toimii Gemini-malleilla, jotta voisin työskennellä saman kansion parissa kummallakin työkalulla. Nyt molemmat agentit lukevat samaa kansiota. Vielä tällä viikolla ne eivät kuitenkaan lukeneet samoja ohjeita, ja huomasin sen vasta, kun kopiot olivat jo alkaneet erota toisistaan.</p>
+<h2>Ongelma: samat säännöt kahdessa paikassa</h2>
+<p>Holvi oli kasvanut niin kuin useimmat ympäristöt kasvavat, yksi hyödyllinen lisäys kerrallaan:</p>
+<ul><li>Kaikki säännöt olivat <code>CLAUDE.md</code>:ssä. Antigravitya varten <code>AGENTS.md</code> sanoi vain "lue CLAUDE.md".</li><li>Seitsemän omaa skilliäni (opintosynteesi, videotiivistelmät, portfolion case studyt ja niin edelleen) oli olemassa kahdesti: Clauden slash-komentoina kansiossa <code>.claude/commands/</code> ja Antigravityn skilleinä kansiossa <code>.agent/skills/</code>, jonne kopioin ne Antigravityn käyttöönoton yhteydessä.</li><li>Kopiot olivat jo erkaantuneet. Ero oli pieni, esimerkiksi siinä miten argumentit käsiteltiin, mutta suunta oli selvä.</li><li>Mikään kansio ei kertonut itsestään mitään. Agentin piti avata tiedostoja selvittääkseen, mihin kansio on tarkoitettu, eikä mikään kertonut, mihin sen ei kannata koskea.</li></ul>
+<p>Mikään ei ollut rikki. Jokainen parannus vaati kuitenkin kahden tiedoston muistamista, ja jokainen uusi sessio alkoi sillä, että agentti arvasi, missä mikin on.</p>
+<h2>Muutos: yksi lähde, muualla vain osoittimet</h2>
+<p>Olin juuri lukenut tutkimuksen <em>Interpretable Context Methodology: Folder Structure as Agent Architecture</em> (Van Clief &amp; McDermott, 2026). Sen ydinajatus on, että peräkkäisissä ja ihmisen tarkastamissa AI-työnkuluissa kansiorakenne voi hoitaa sen, mihin muuten tarvittaisiin orkestrointikehys. Numeroidut kansiot kertovat järjestyksen, pienet Markdown-tiedostot kertovat agentille, mihin kukin kansio on tarkoitettu, ja agentti lataa vain sen, mitä käsillä oleva tehtävä vaatii. Kirjoittajat julkaisevat myös <code>icm-architect</code>-skillin, joka soveltaa näitä sääntöjä olemassa olevaan kansioon.</p>
+<p>Otin käyttöön henkilökohtaiseen holviin sopivat osat ja jätin loput pois:</p>
+<p><strong>Ennen</strong></p>
+<pre><code>CLAUDE.md                 ← kaikki säännöt
+AGENTS.md                 ← "lue CLAUDE.md"
+.claude/commands/*.md     ← 7 skilliä
+.agent/skills/*/SKILL.md  ← samat 7 skilliä kopioina</code></pre>
+<p><strong>Jälkeen</strong></p>
+<pre><code>AGENTS.md                 ← sääntöjen ainoa lähde (57 riviä, enimmäkseen reititystä)
+CLAUDE.md                 ← @AGENTS.md
+GEMINI.md                 ← @./AGENTS.md (Gemini CLI:lle)
+.agent/skills/*/SKILL.md  ← kunkin skillin ainoa lähde
+.claude/commands/*.md     ← yhden rivin osoittimet skilleihin
+02-Osaaminen/CONTEXT.md   ← mihin kansio on tarkoitettu, mitä ei ladata
+03-Portfolio/CONTEXT.md
+…</code></pre>
+<p>Jokainen <code>CONTEXT.md</code> on noin 15 riviä. Siinä kerrotaan kansion yksi tehtävä, sen sisältö ja nimeämiskäytäntö, mikä skilli kirjoittaa sinne ja mitä agentin ei pidä ladata. Lisäsin <code>AGENTS.md</code>:hen myös kaksi sääntöä: lataa vain kohdekansion <code>CONTEXT.md</code>:n nimeämät tiedostot, ja uusi sisältö menee numeroituun kansioon, ei koskaan juureen.</p>
+<h2>Mitä tämä muuttaa käytännössä</h2>
+<ul><li><strong>Yksi muutos päivittää molemmat agentit.</strong> Kun muutan sääntöä tai skilliä, sekä Claude Code että Antigravity lukevat uuden version. Erkaantuvia kopioita ei enää ole.</li><li><strong>Vähemmän turhaa kontekstia.</strong> Opintomuistiinpanoja kirjoittavalla skillillä ei ole enää syytä lukea portfolioluonnoksia tai muita kansioita. Tutkimuksen esimerkkityönkulussa konteksti putoaa noin 42 000 sekalaisesta tokenista 2 000–8 000 tokeniin vaihetta kohden. Omaa holviani en ole vielä mitannut, mutta mekanismi on sama.</li><li><strong>Uusi sessio pääsee nopeammin asiaan.</strong> Pyyntö "tiivistä tämä video muistiinpanoihin" ratkeaa yhden reititystaulukon ja yhden kansiotiedoston kautta, eikä minun tarvitse selittää rakennetta joka kerta uudelleen.</li><li><strong>Korjaukset pysyvät.</strong> Tutkimuksen periaate "korjaa lähde, älä tulosta" on nyt kirjattu sääntö. Jos korjaan toistuvasti samaa asiaa skillin tuottamassa tekstissä, korjaus tehdään skilliin.</li></ul>
+<p>Arki pysyi ennallaan: samat komennot, samat kansiot ja sama "näytä ennen tallennusta" -vaihe.</p>
+<h2>Kokeile itse</h2>
+<ol><li><strong>Valitse yksi aloitustiedosto.</strong> Käytä <code>AGENTS.md</code>:tä ja tee työkalukohtaisista tiedostoista (<code>CLAUDE.md</code>, <code>GEMINI.md</code>) yhden rivin osoittimia siihen.</li><li><strong>Etsi kaksoiskappaleet.</strong> Jokainen kahdesti esiintyvä ohje saa yhden kodin, ja toisesta kopiosta tulee linkki.</li><li><strong>Anna jokaiselle työkansiolle 10–15 rivin <code>CONTEXT.md</code>:</strong> sen tehtävä, sisältö, kuka sinne kirjoittaa ja mitä ei ladata.</li></ol>
+<h2>Kopioi prompti</h2>
+<p>Liitä tämä omalle agentillesi. Se kartoittaa ensin nykytilan eikä muuta mitään ennen kuin hyväksyt suunnitelman.</p>
+<div class="prompt" id="prompt"><button type="button" class="copy">Kopioi prompti</button><pre><code>Käytän samassa kansiossa useampaa AI-agenttia (esimerkiksi Claude Codea ja Antigravitya, Gemini CLI:tä, Codexia tai Cursoria). Järjestä kansio niin, että jokainen agentti lukee samat ohjeet yhdestä paikasta.
+
+1. Kartoita ensin äläkä muuta vielä mitään. Listaa kaikki ohjetiedostot (CLAUDE.md, AGENTS.md, GEMINI.md, Cursorin säännöt ja niin edelleen), kaikki omat komennot ja skillit sekä jokainen ohje, joka on olemassa useammassa paikassa. Kerro, missä kopiot jo eroavat toisistaan.
+2. Ehdota suunnitelma ja odota hyväksyntääni:
+   - AGENTS.md:stä tulee sääntöjen ainoa lähde. Pidä se alle noin 60 rivissä: kuka olen, miten työskennellään ja taulukko siitä, missä mikin on. Se reitittää eikä sisällä varsinaista sisältöä.
+   - Työkalukohtaisista tiedostoista tulee yhden rivin osoittimia: CLAUDE.md sisältää rivin `@AGENTS.md` ja GEMINI.md rivin `@./AGENTS.md`.
+   - Jokaisella kahdentuneella skillillä tai komennolla on yksi lähdetiedosto, ja muista kopioista tulee lyhyitä osoittimia siihen.
+   - Jokainen työkansio saa 10–15 rivin CONTEXT.md:n: kansion yksi tehtävä, sisältö ja nimeämiskäytäntö, mikä sinne kirjoittaa ja mitä agentin ei pidä ladata.
+3. Kun hyväksyn suunnitelman, toteuta se. Varmuuskopioi jokainen muuttamasi tiedosto, älä poista mitään ja pidä nykyiset komennot toimivina.
+4. Lopeta lyhyeen raporttiin: muutetut tiedostot, poistetut kaksoiskappaleet ja asiat, joita et voinut varmistaa.</code></pre></div>
+<h2>Lähteet</h2>
+<ul><li>Van Clief, J., &amp; McDermott, D. (2026). <em>Interpretable Context Methodology: Folder Structure as Agent Architecture</em>. arXiv:2603.16021. <a href="https://arxiv.org/abs/2603.16021">https://arxiv.org/abs/2603.16021</a></li><li>RinDig/icm-architect (MIT): <a href="https://github.com/RinDig/icm-architect">https://github.com/RinDig/icm-architect</a></li></ul>
+</article>
+<footer><a href="/">← Etusivu</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></footer>
+</main>
+<script>
+for (const b of document.querySelectorAll('.prompt .copy')) b.onclick = async () => {
+  await navigator.clipboard.writeText(b.nextElementSibling.textContent);
+  b.textContent = 'Kopioitu'; b.classList.add('done');
+  setTimeout(() => { b.textContent = 'Kopioi prompti'; b.classList.remove('done'); }, 2000);
+};
+</script>
+</body>
+</html>
