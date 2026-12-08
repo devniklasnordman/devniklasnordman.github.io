@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golfkelit – Niklas Nordman</title>
+<meta name="description" content="Rain, wind or good weather at Finland’s disc golf and golf courses? A self-updating map of the Finnish Meteorological Institute’s forecast.">
+<link rel="canonical" href="https://niklasnordman.com/golfkelit/en/">
+<link rel="alternate" hreflang="fi" href="https://niklasnordman.com/golfkelit/">
+<link rel="alternate" hreflang="en" href="https://niklasnordman.com/golfkelit/en/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Golfkelit">
+<meta property="og:description" content="Rain, wind or good weather at the course? A map of Finland’s disc golf and golf courses.">
+<meta property="og:url" content="https://niklasnordman.com/golfkelit/en/">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Golfkelit. Colours and type follow index.html and journal.css:
+   white, ink, concrete greys, one yellow. The three weather colours are the only extra hues. */
+:root{color-scheme:light;--ink:#17181b;--soft:#595b60;--pale:#ededeb;--line:#a9aaa8;--y:#ffe600;
+  --sea:#ededeb;--land:#ffffff;--coast:#a9aaa8;--good:#2e9c5a;--wind:#f2c400;--rain:#4f63e0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 'Familjen Grotesk',system-ui,sans-serif}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1240px;margin:auto;padding:24px clamp(18px,4vw,28px) 48px}
+/* navigation: the same row as on the journal pages */
+nav{display:flex;justify-content:space-between;gap:24px;font-size:16px;margin-bottom:clamp(28px,4vw,48px)}
+nav span{display:flex;gap:20px}
+nav [aria-current]{text-decoration-thickness:2px}
+.intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px 40px;margin-bottom:28px}
+.intro>div{flex:1 1 30em;max-width:44em}
+.kicker{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:16px;margin:0 0 14px}
+.kicker::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--y)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.03em;font-weight:500;margin:0 0 16px}
+.lede{font-size:clamp(19px,2.2vw,23px);line-height:1.35;color:var(--soft);margin:0 0 14px;text-wrap:pretty}
+.intro p{margin:0 0 12px}
+#sub{color:var(--soft);font-size:16px;margin:0}
+/* the switch: disc golf or golf */
+.sw{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--soft)}
+.sw button{position:relative;width:128px;height:52px;border-radius:99px;border:1px solid var(--line);background:#fff;cursor:pointer;padding:0;font-size:24px}
+.sw .e{position:absolute;top:50%;transform:translateY(-50%);opacity:.4;transition:opacity .2s}
+.sw .e.l{left:14px}.sw .e.r{right:14px}
+.sw .k{position:absolute;top:4px;left:4px;width:58px;height:42px;border-radius:99px;background:var(--y);transition:left .25s ease}
+.sw[data-v=golf] .k{left:64px}
+.sw[data-v=disc] .e.l,.sw[data-v=golf] .e.r{opacity:1;z-index:1}
+.sw .lab{min-width:6.5em;color:var(--ink)}
+/* the map tile */
+main{position:relative;height:min(72svh,760px);min-height:420px;border-radius:6px;overflow:hidden;background:var(--sea)}
+#map{position:absolute;inset:0;background:var(--sea)}
+.leaflet-container{font:inherit;background:var(--sea)}
+.leaflet-control-attribution{font-size:12px}
+.leaflet-bar a{color:var(--ink)!important}
+.leaflet-popup-content-wrapper{border-radius:6px}
+.leaflet-popup-content{margin:14px 16px;font-size:15px;line-height:1.45}
+.pp b{font-size:20px;line-height:1.15;letter-spacing:-.01em;font-weight:500;display:block;margin-bottom:4px}
+.pp .st{display:inline-block;padding:1px 10px;border-radius:99px;color:#fff;font-size:13px;margin:4px 0 8px}
+.pp table{border-collapse:collapse}.pp td{padding:1px 12px 1px 0;white-space:nowrap}.pp td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.find{position:absolute;top:12px;right:12px;z-index:500;width:min(280px,calc(100% - 72px))}
+.find input{width:100%;height:44px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font:16px 'Familjen Grotesk',system-ui,sans-serif;padding:0 18px}
+.find ul{list-style:none;margin:6px 0 0;padding:0;background:#fff;border-radius:6px;box-shadow:0 4px 14px #0002;max-height:260px;overflow:auto}
+.find li button{all:unset;display:block;width:100%;box-sizing:border-box;padding:9px 16px;cursor:pointer;font-size:15px}
+.find li button:hover,.find li button:focus-visible{background:var(--pale)}
+.find li small{display:block;font-size:13px;color:var(--soft)}
+/* time and counts under the map */
+footer{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px 32px;align-items:center;padding:20px 0 0}
+.time{display:flex;flex-direction:column;gap:4px}
+.time .t{font-size:clamp(20px,2.2vw,26px);line-height:1.15;letter-spacing:-.02em;font-weight:500}
+input[type=range]{width:100%;height:32px;accent-color:var(--ink)}
+.cnt{display:flex;gap:20px;flex-wrap:wrap;font-size:16px;color:var(--soft)}
+.cnt span{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.cnt b{font-size:24px;font-weight:500;color:var(--ink);letter-spacing:-.02em}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+.note{grid-column:1/-1;color:var(--soft);font-size:15px;margin:8px 0 0;border-top:1px solid var(--line);padding-top:16px;max-width:none}
+@media(max-width:700px){footer{grid-template-columns:1fr}.sw .lab{display:none}main{height:68svh}}
+@media(prefers-reduced-motion:reduce){.sw .k,.sw .e{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><a href="/">Niklas Nordman</a><span><a href="/journal/" lang="en">Journal</a><a href="/golfkelit/en/" aria-current="page">Golfkelit</a></span></nav>
+<section class="intro">
+  <div>
+    <p class="kicker">Project · December 2026 · <a href="/golfkelit/" hreflang="fi" lang="fi">Suomeksi</a></p>
+    <h1>Golfkelit</h1>
+    <p class="lede">Is it raining, windy or good weather at the course? The map shows it for every disc golf course and golf course in Finland, two days ahead.</p>
+    <p>About five years ago, a group of us set out to build a React app that would show the playing conditions at disc golf courses on a handy map. Our sources were the Finnish Meteorological Institute and frisbeegolfradat.fi. We worked on it for six months, and it stayed a bit unfinished. Now I put together a finished version that updates itself, in 15 minutes and with fairly little effort. Building software has changed, and the goalposts have moved!</p>
+    <p id="sub"></p>
+  </div>
+  <div class="sw" id="sw" data-v="disc">
+    <button id="tog" type="button" role="switch" aria-checked="false" aria-label="Switch between disc golf and golf"><span class="k"></span><span class="e l">🥏</span><span class="e r">⛳</span></button>
+    <span class="lab" id="lab">Disc golf</span>
+  </div>
+</section>
+<main>
+  <div id="map" role="application" aria-label="Map of the courses"></div>
+  <div class="find"><input id="q" type="search" placeholder="Search by name or town…" autocomplete="off" aria-label="Search courses by name or town"><ul id="hits"></ul></div>
+</main>
+<footer>
+  <div class="time">
+    <label for="slot" class="t" id="tlab">–</label>
+    <input id="slot" type="range" min="0" max="15" step="1" value="0" aria-describedby="tlab">
+  </div>
+  <div class="cnt" aria-live="polite">
+    <span><i class="dot" style="background:var(--good)"></i><b id="nG">0</b> good</span>
+    <span><i class="dot" style="background:var(--wind)"></i><b id="nW">0</b> windy</span>
+    <span><i class="dot" style="background:var(--rain)"></i><b id="nR">0</b> rain</span>
+  </div>
+  <p class="note" id="note"></p>
+</footer>
+</div>
+<script type="text/plain" id="d-disc">44200 Suolahti|62.565|25.864|18||Äänekoski
+Aakonvuoren frisbeegolfrata|64.175|25.505|18||Haapavesi
+Ahlainen DiscGolfPark|61.678|21.610|18|ahlainen_dgp|Pori
+Ahmo DiscGolfPark|63.079|27.659|12|ahmo_discgolfpark|Siilinjärvi
+Ahmovaaran frisbeegolfrata|63.098|29.617|9||Juuka
+Aholahden frisbeegolfrata|61.877|28.741|23|aholahden_frisbeegolfrata|Savonlinna
+Ahonkylä DiscGolf Puttirata|62.757|22.711|9||Ilmajoki
+Ahonkylän frisbeegolfrata|62.757|22.707|18|ahonkyla-discgolf|Ilmajoki
+Ahteen koulun frisbeegolfrata|63.932|25.041|4||Nivala
+Ahtiala DiscGolfPark|61.007|25.770|6||Lahti
+Ahvenlammen frisbeegolfrata|62.750|25.163|18||Saarijärvi
+Ahvenus Disc Golf|64.139|28.276|9||Sotkamo
+Aitoo DiscGolfPark|61.331|24.473|9||Pälkäne
+Aittovuori DiscGolfPark|62.502|25.428|18||Uurainen
+Akustinpuisto DiscGolfPark|60.623|23.515|6||Somero
+Alajärvi DiscGolfPark|62.991|23.830|18||Alajärvi
+Alastaipale DiscGolfPark|62.444|23.951|9||Ähtäri
+Alastaron frisbeegolfrata|60.956|22.857|12||Loimaa
+Alavetelin frisbeegolfrata|63.699|23.350|9|alavetelin_frisbeegolfrata|Kruunupyy
+Alvettulan koulun frisbeegolfrata, "Presidentin tanner"|61.199|24.487|5|alvettulan-koulun-frisbeegolfrata|Hämeenlinna
+Amexpo frisbeegolfpuisto|62.425|22.182|18||Kauhajoki
+Amos DiscGolfPark|60.170|22.730|18|amos_dgp|Kemiönsaari
+Ankkapurha DiscGolfPark|60.697|26.812|20||Kouvola
+Annalan frisbeegolfpuisto|64.470|24.271|13|annalan_frisbeegolfpuisto|Pyhäjoki
+Antinkangas multigolfrata|64.691|24.519|9||Raahe
+Anttilanrannan frisbeegolfrata|64.162|24.306|15||Alavieska
+Anttilanvuori DiscGolfPark|61.308|23.605|18||Vesilahti
+Anttolan frisbeegolfrata|61.589|27.646|6||Mikkeli
+Arboretum|63.088|21.646|10||Vaasa
+Arolan frisbeegolfrata|60.524|25.165|7||Mäntsälä
+Aronahde|61.116|21.510|9||Rauma
+Aronpuiston frisbeegolfrata|64.259|23.935|9||Kalajoki
+Aronsalmen frisbeegolfrata|63.480|29.049|9||Nurmes
+Asema Disc Golf|62.304|26.485|9||Hankasalmi
+Asevarikon frisbeegolfrata|63.498|27.257|19||Iisalmi
+Asikkala DiscGolfPark|61.172|25.537|12|asikkala_discgolfpark|Asikkala
+Askaisten koulun frisbeegolfrata|60.573|21.874|5||Masku
+Askola Disc Golf Park|60.532|25.611|14||Askola
+Asmandian frisbeegolfrata|60.656|21.953|6||Mynämäki
+Atrain Disc Golf|62.935|28.038|18||Kuopio
+Auran frisbeegolfrata|60.634|22.608|9||Aura
+Autionranta DiscGolfPark|64.105|26.338|6|autionranta_discgolfpark|Pyhäntä
+Auvaisten frisbeegolfrata|60.673|22.576|9||Pöytyä
+Backman FGP|63.898|23.943|9||Kannus
+Bergön frisbeegolfrata|62.974|21.189|9||Maalahti
+Bomban frisbeegolfrata|63.534|29.179|9|bomban_frisbeegolfrata|Nurmes
+Bosund frisbeegolf|63.819|22.849|18||Luoto
+Break Sokos Hotel Vuokatti DiscGolfPark|64.141|28.296|18||Sotkamo
+Bötombergen DiscGolfPark|62.282|21.630|9||Kristiinankaupunki
+Disc Golf Kauttuanmetsä|61.117|22.164|18||Eura
+Disc Golf Lantula|61.334|23.127|9||Sastamala
+DiscGolf Bjurs|59.959|23.891|12||Inkoo
+DiscGolf Sähköpari Partaharju|62.335|27.215|18||Pieksämäki
+DiscGolfPark Arina|64.567|26.874|18||Vaala
+Eenokki frisbeegolf|61.065|22.274|12|eenokki_frisbeegolf|Säkylä
+Eerikkilä DiscGolfPark|60.725|23.790|18|eerikkila_dgp|Tammela
+Ellin rata, Konginkangas|62.792|25.813|9||Äänekoski
+Empon frisbeegolfrata|60.391|22.387|4||Kaarina
+Enon frisbeegolfrata|62.810|30.155|9||Joensuu
+Enonkoski DiscGolfPark|62.088|28.921|18||Enonkoski
+Epilän frisbeepuisto|61.503|23.662|15|epilan_frisbeepuisto|Tampere
+Erkkilän koulun frisbeegolfrata|63.971|25.044|4||Nivala
+Eskolan frisbeegolf|63.914|24.161|9||Kannus
+Espoo DiscGolfPark World - HYZR Arena White|60.245|24.540|9||Espoo
+Espoo DiscGolfPark World - Nuori Espoo Park Red|60.245|24.540|18||Espoo
+Espoo DiscGolfPark World - Ramirent Park Blue|60.245|24.540|18||Espoo
+Eurajoen frisbeegolfrata|61.214|21.737|18||Eurajoki
+Evon frisbeegolfrata|61.200|25.107|9||Hämeenlinna
+F-Puttiparkki Säkylä|61.045|22.343|||Säkylä
+FG-SALLA|66.817|28.676|9||Salla
+Finby DiscGolfPark|60.310|22.264|18||Parainen
+Ford Amateur DiscGolfPark|60.401|24.971|18||Tuusula
+Ford DiscGolfPark|60.391|25.030|18||Tuusula
+Frantsin frisbeegolfrata|60.470|22.315|6||Turku
+Frisbee Päiväranta|62.932|27.657|6||Kuopio
+FrisbeeGO DiscGolfPark|64.297|24.454|||Merijärvi
+Frisbeegolf Hevonlinna|60.696|23.026|23||Koski Tl
+Frisbeegolf Kalajärvi|62.574|23.106|18||Seinäjoki
+Frisbeegolf Kalkkinen|61.300|25.690|9||Asikkala
+Frisbeegolf Pahkalanniemi|62.008|23.008|9||Parkano
+Frisbeegolf Simpsiö|62.964|22.976|18||Lapua
+Frisbeegolf Urheilupuisto|60.656|23.130|9|frisbeegolf-urheilupuisto-koski-tl|Koski Tl
+Frisbeegolf Uusi-Summa|60.547|27.131|18||Hamina
+Frisbeegolfkenttä Kaatis|60.388|24.334|24|kaatis|Vihti
+Frisbeegolfrata Eura|61.123|22.147|9||Eura
+Frisbeegolfrata Hautajärvi|66.511|29.039|5||Salla
+Frisbeerata Tuukkalan Tempaus|61.712|26.588|7||Hirvensalmi
+Frosteruksen koulun frisbeegolfrata|63.977|25.773|9||Kärsämäki
+Föglö DiscGolfPark|60.021|20.592|9||Föglö
+Gerwood Disc Golf|63.137|21.567|18||Vaasa
+Grani DiscGolfPark|60.216|24.718|9||Espoo
+Green Disc Golf|60.828|21.582|21||Uusikaupunki
+Gullvivan discgolfbana|60.432|21.050|6||Brändö
+Gumnäs Mini frisbeegolf|60.092|23.535|6||Raasepori
+Gumnäs frisbeegolf|60.092|23.535|18||Raasepori
+Haaga DiscGolfPark|63.741|25.272|18||Haapajärvi
+Haagan lähiliikuntapaikka|60.214|24.890||haagan_lahiliikuntapaikka|Helsinki
+Haalin frisbeegolfrata|62.847|22.925|6||Seinäjoki
+Haapajoen frisbeegolfrata|64.604|24.420|12||Raahe
+Haapalan koulun frisbeegolfrata|63.891|25.024|4||Nivala
+Haapamäen frisbeegolfrata|62.244|24.443|9||Keuruu
+Haijainen DiscGolfPark|60.441|22.005|18||Naantali
+Haikaran koulun frisbeegolfrata|63.926|24.854|5|haikaran_koulun-frisbeegolfrata|Nivala
+Haikon kartano|60.354|25.620|9||Porvoo
+Hajalan frisbeegolfrata|60.411|22.908|9||Salo
+Hakkari DiscGolfPark|61.342|23.748|18||Lempäälä
+Hakoniemen frisbeegolfrata|66.255|26.793|18||Ranua
+Hakunila DiscGolfPark|60.271|25.113|9||Vantaa
+Halikon frisbeegolfrata|60.412|23.088|18||Salo
+Halkosaaren frisbeegolfrata|62.871|22.751|9||Seinäjoki
+Halli frisbeegolf|61.859|24.841|9||Jämsä
+Halsua DiscGolfPark|63.470|24.158|20||Halsua
+Hammarland DiscGolfPark|60.210|19.750|18||Hammarland
+Hammaslahden frisbeegolfrata|62.437|29.963|9||Joensuu
+Hankasalmen frisbeegolfrata|62.384|26.425|9||Hankasalmi
+Hanko Lillmärssan|59.839|22.954|24|hanko_lillmarssan|Hanko
+Harjattula|60.371|22.291|9||Turku
+Harjavalta DiscGolfPark|61.312|22.154|18|harjavalta_discgolfpark|Harjavalta
+Harjumajan frisbeegolfrata|61.934|29.271|18|harjumajan_frisbeegolfrata|Savonlinna
+Harjun oppimiskeskuksen frisbeegolfpuisto|60.534|27.553|18||Virolahti
+Harjunmäen frisbeegolfrata|60.939|26.816|18||Kouvola
+Harjunpään frisbeegolfrata|61.497|21.910|9||Ulvila
+Hartola DiscGolfPark|61.583|26.025|9||Hartola
+Hartolan KunkkuAreenan frisbeegolfrata|61.575|26.014|6||Hartola
+Harvaluodon frisbeegolfrata|60.371|22.510|9||Kaarina
+Harvialan frisbeegolfrata|60.968|24.574|6||Hämeenlinna
+Hattula DiscGolfPark|61.057|24.337|18|hattula_dgp|Hattula
+Hattula MultiGolfPark|61.055|24.378|9||Hattula
+Hauhon frisbeegolfrata|61.166|24.568|6||Hämeenlinna
+Haukkasalon liitokiekkorata|61.711|25.454|9||Kuhmoinen
+Haukkavuori DiscGolfPark|60.726|22.561|18||Pöytyä
+Hauninen DiscGolfPark|60.499|22.205|18|hauninen-dgp|Raisio
+Hausjärvi DiscGolfPark|60.775|25.023|18||Hausjärvi
+Haverinen DiscGolfPark|64.866|28.828|18||Suomussalmi
+Heikinsuon frisbeegolf|60.654|22.716|9||Pöytyä
+Heinämäki DiscGolfPark|64.245|28.524|18||Sotkamo
+Heinävesi frisbeegolf|62.426|28.624|9||Heinävesi
+Heituinlahden Nuorisoseuran frisbeegolfrata|61.125|27.492|9||Savitaipale
+Hernejärven frisbeegolfrata|63.540|27.464|9|hernejarvi-frisbeegolfrata|Iisalmi
+Herttoniemen frisbeegolfrata|60.209|25.033|9||Helsinki
+Herusten frisbeegolfrata|60.571|24.754|18||Nurmijärvi
+Hervanta|61.444|23.865|9||Tampere
+Hetan frisbeegolfrata|68.395|23.665|9|hetan_frisbeegolfrata|Enontekiö
+Hiekkasärkät frisbeegolf (Seikkailupuisto Pakka)|64.233|23.801|18||Kalajoki
+Hietamaan frisbeegolfrata|64.668|25.073|18|hietamaan_frisbeegolfrata|Siikajoki
+Hietaniemen frisbeegolfrata|66.716|27.427|9|hietaniemen_frisbeegolfrata|Kemijärvi
+Hietavaaran frisbeegolfrata|66.414|25.502|18||Rovaniemi
+Hiironen DiscGolfPark|64.984|25.530|18|hiironen-dgp|Oulu
+Hiisijärven frisbeegolfrata|64.360|28.610|9||Ristijärvi
+Hiiska DG|62.373|25.779|18||Jyväskylä
+Hiittenharju DiscGolfPark|61.297|22.148|18||Harjavalta
+Hinnerjoen frisbeepuisto Hinputti|60.994|21.975|9||Eura
+Hintan koulun frisbeegolfrata|65.026|25.535|6||Oulu
+Hirsikankaan frisbeegolfrata|66.010|29.110|18||Kuusamo
+Hirvaskangas DiscGolfPark|62.522|25.672|9||Uurainen
+Hirvensalmen frisbeegolfrata|61.645|26.781|18||Hirvensalmi
+Hirvensalo DiscGolfPark|60.418|22.228|18||Turku
+Hirvijärven frisbeegolfrata|62.478|22.817|9||Kurikka
+Hoikan Opisto|61.434|23.027|9|hoikan_opisto|Sastamala
+Hollolan Hirven frisbeegolfrata|60.975|25.475|9||Hollola
+Holmenkollen DiscGolfPark|61.592|21.850|18||Pori
+Holmenkollen DiscGolfPark Puttirata|61.592|21.850|9||Pori
+Honkajoen frisbeegolfrata|61.995|22.271|9||Kankaanpää
+Honkakylän frisbeegolfrata|62.670|22.872|18||Seinäjoki
+Honkala frisbee|60.541|26.883|14||Kotka
+Honkavuori frisbeegolf|63.645|25.822||honkavuori_frisbeegolf|Pyhäjärvi
+Honkilahti DiscGolfPark|60.965|22.165|9||Eura
+Honkimaan frisbeegolfrata|65.123|25.748|21|honkimaan_frisbeegolfrata|Oulu
+Honkiniemi frisbeegolf|62.654|24.062|18|honkiniemi_frisbeegolf|Ähtäri
+Honkivaara DiscGolfPark|65.858|26.461|18||Ranua
+Honkolan koulun frisbeegolfrata|62.571|25.666|9||Äänekoski
+Hopun puisto|61.336|22.912|9|hopun_puisto|Sastamala
+Hornhattulan frisbeegolfrata|60.398|25.638|10||Porvoo
+Hotelli Nuuksio|60.279|24.501|9||Kirkkonummi
+Houraatin frisbeegolfrata|63.986|23.504|18||Kokkola
+Hovin frisbeegolfrata|61.576|27.601|5||Mikkeli
+Huhmarkallio DiscGolfPark|64.011|24.689|18||Ylivieska
+Huhtasuo DiscGolfPark|62.269|25.802|10||Jyväskylä
+Huittisten frisbeegolfrata|61.183|22.693|20||Huittinen
+Humppila DiscGolfPark|60.929|23.370|9||Humppila
+Hunnari DiscGolfPark|60.834|23.580|18||Forssa
+Huosiolampi DG|62.794|29.397|18|huosiolampi_dg|Polvijärvi
+Huosiolampi Kids|62.794|29.397|8||Polvijärvi
+Hutsin frisbeegolfrata|62.089|30.153|18|hutsin_frisbeegolfrata|Kitee
+Huuhanmetsä DiscGolfPark|62.891|27.648|24||Kuopio
+Huuhkaala frisbeegolf|61.478|28.277|9||Puumala
+Huutjärven frisbeegolfrata|60.485|26.756|20|huutjarven_frisbeegolfrata|Pyhtää
+Hyrynsalmen frisbeegolfrata|64.682|28.471|9|hyrynsalmen_frisbeegolfrata|Hyrynsalmi
+Hyvärilä DiscGolfPark|63.533|29.197|18|hyvarila_dgp|Nurmes
+Hyytiälän frisbeegolfrata|61.845|24.286|9||Juupajoki
+Hähkäjärvi DiscGolfpark|60.857|25.284|19||Kärkölä
+Hämeenkyrön frisbeegolfrata|61.651|23.191|18||Hämeenkyrö
+Hämeenlinnan frisbeegolfrata (Viisari)|61.010|24.384|18|hameenlinnan_frisbeegolfrata|Hämeenlinna
+Häntyrinkankaan frisbeegolfrata|61.287|23.018|18|hantyrinkankaan_frisbeegolfrata|Sastamala
+Härkälinnan frisbeegolfrata|61.195|24.606|21|harkalinnan_frisbeegolfrata|Hämeenlinna
+Härkävuoren frisbeegolfrata|60.177|23.811|18||Raasepori
+Härmä MultiGolfPark|63.140|22.828|9|harma_multigolfpark|Kauhava
+Höljäkän frisbeegolfrata|63.455|29.441|9||Nurmes
+Iitin yläkoulun frisbeegolfrata|60.888|26.320|6||Iitti
+Iittalan frisbeegolfrata|61.102|24.144|18||Hämeenlinna
+Iitti DiscGolfPark|60.888|26.383|18||Iitti
+Iivarin frisbeegolfrata|62.645|23.816|9||Alavus
+Ikaalinen DiscGolfPark|61.767|23.057|9||Ikaalinen
+Ikaalisten kylpylä|61.777|23.020|9|ikaalisten_kylpyla|Ikaalinen
+Illinsaari DiscGolfPark|65.331|25.389|21||Ii
+Ilmajoen frisbeegolfrata|62.723|22.611|14||Ilmajoki
+Ilmaristen frisbeegolfrata|60.508|22.379|7|ilmaristen_frisbeegolfrata|Lieto
+Ilomantsin frisbeegolfrata|62.661|30.938|12|ilomantsin_frisbeegolfrata|Ilomantsi
+Immolansahan frisbeegolfrata|61.274|28.860|||Imatra
+Impilinna DiscGolfPark|64.252|27.729|19||Kajaani
+Inkere|60.431|23.264|18||Salo
+Inkoon frisbeegolfrata|60.057|23.988|18||Inkoo
+Iso Kirja Keuruun Viivel|62.211|24.800|20|iso_kirja_iso_heitto|Keuruu
+Iso Maisaari|60.331|21.893|10|iso_maisaari|Naantali
+Iso Vasikkasaari frisbeegolf|60.141|24.759|9|iso_vasikkasaari_frisbeegolf|Espoo
+Isojoki DiscGolfPark|62.117|21.957|18|isojoki_dgp|Isojoki
+Isojoki lasten frisbeegolfrata|62.117|21.957|6||Isojoki
+Itä-Suomen koulu DiscGolfPark|61.170|28.785|9||Imatra
+Itäkylän frisbeegolfrata|63.252|23.764|9||Lappajärvi
+Itäpuolen urheilukeskus|62.273|21.389|18|itapuolen_urheilukeskus|Kristiinankaupunki
+Ivalon frisbeegolfrata|68.684|27.503|18||Inari
+Jaakkolan frisbeegolfrata|60.402|25.119|9||Kerava
+Jauhinkankaan koulun frisbeegolfrata|64.252|24.807|5||Oulainen
+Jokelan frisbeegolfrata|60.549|24.960|8||Tuusula
+Jokioinen DiscGolfPark|60.802|23.493|18||Jokioinen
+Jokipuiston koulun frisbeegolfrata|60.370|25.273|7||Sipoo
+Jordan DiscGolfPark|63.595|27.186|9||Iisalmi
+Joulupukin Taival|67.298|28.172|18||Savukoski
+Joutsan frisbeegolfrata|61.749|26.131|18||Joutsa
+Juankosken frisbeegolfrata|63.064|28.331|18|juankosken_frisbeegolfrata|Kuopio
+Julkujärvi Am DiscGolfPark|61.563|23.527|12|julkujarvi-am-dgp|Ylöjärvi
+Julkujärvi DiscGolfPark|61.563|23.527|18|julkujarvi_discgolfpark|Ylöjärvi
+Junttilan koulun frisbeegolfrata|63.954|24.901|9|junttilan_koulun-frisbeegolfrata|Nivala
+Juoksukallio|61.265|22.396|18||Kokemäki
+Jussin frisbee|63.156|29.453|20||Juuka
+Juupajoki School DiscGolfPark|61.804|24.390|6||Juupajoki
+Juurikkodisc|63.727|23.837|18||Kokkola
+Juutuanvaara frisbeegolf|68.898|27.000|9|juutuanvaara_frisbeegolf|Inari
+Juva DiscGolfPark|61.901|27.844|18|juva-dgp|Juva
+Jyringin frisbeegolfrata|63.928|24.424|11||Sievi
+Jyrkkäkoski DiscGolfPark|65.399|26.980|19||Pudasjärvi
+Jytinä DiscGolfPark|62.509|23.616|9||Alavus
+Jämikeskus frisbeepuisto|61.778|22.717|18|jamikeskus_frisbeepuisto|Jämijärvi
+Jämin perherata|61.779|22.730|9||Jämijärvi
+Jänkävaara DiscGolfPark|68.676|27.523|9||Inari
+Jäppilä DiscGolfPark|62.380|27.432|9||Pieksämäki
+Järvelä DiscGolfPark|60.876|25.277|6|jarvela_discgolfpark|Kärkölä
+Järvikylän koulun frisbeegolfrata|63.891|24.944|4||Nivala
+Jätkänpuisto DiscGolfPark|64.885|28.918|9||Suomussalmi
+Jääkäriprikaati Disc Golf|67.436|26.541|18||Sodankylä
+Jäälin frisbeegolfrata 1/C|65.083|25.702|9||Oulu
+Kaanaa DiscGolfPark|62.813|22.789|9||Seinäjoki
+Kaavi DiscGolfPark|62.979|28.473|18||Kaavi
+Kaihun frisbeegolfpuisto|61.666|27.280|18||Mikkeli
+Kainaston frisbeegolfrata|62.911|22.588|9||Seinäjoki
+Kaitaisten frisbeegolf|62.054|27.730|9||Joroinen
+Kaivolan frisbeegolf|60.870|21.918|10||Laitila
+Kalannin frisbeegolfrata|60.818|21.563|18||Uusikaupunki
+Kalastajakylän frisbeegolfrata|61.866|28.834|10||Savonlinna
+Kalevalan liikuntakeskuksen rata|64.119|29.579|18||Kuhmo
+Kallin frisbeegolfrata|65.821|24.527|18||Keminmaa
+Kalmarin Nahjuksen frisbeegolfrata|62.813|25.036|14||Saarijärvi
+Kalpakan frisbeegolfrata|61.855|21.502|18||Merikarvia
+Kanavan frisbeegolf|62.187|27.873|18||Joroinen
+Kangaslammen leirikeskuksen frisbeegolfrata|62.641|25.914|9||Äänekoski
+Kangaslampi DiscGolfPark|63.545|27.228|10||Iisalmi
+Kangasniemen frisbeegolfrata|61.982|26.624|18||Kangasniemi
+Kangasniemen rantarata|61.988|26.646|9||Kangasniemi
+Kankaanrannan liitokiekkorata|60.586|23.112|9||Koski Tl
+Kansanpuisto|60.917|24.645|11||Janakkala
+Kantarelli Am DiscGolfPark|60.225|24.050|9||Lohja
+Kantarelli Pro DiscGolfPark|60.225|24.052|18|kantarelli-discgolfpark-pro|Lohja
+Kantola Urban DiscGolfPark|60.984|24.489|18||Hämeenlinna
+Kantvik frisbeegolf|60.089|24.394|9||Kirkkonummi
+Karakorpi DiscGolfPark|61.486|23.519|5|karakorpi_dgp|Nokia
+Karemajojen frisbeegolfrata|66.313|23.710|||Ylitornio
+Karhumäki DiscGolfPark|61.201|28.742|22|karhumaki-dgp|Imatra
+Karhunmaa DiscGolfPark|61.335|24.282|6|karhunmaa_discgolfpark|Pälkäne
+Karijoen frisbeegolfrata|62.307|21.707|15|karijoen_frisbeegolfrata|Karijoki
+Karisto DiscGolfPark|60.970|25.763|9||Lahti
+Karjaan Frisbeegolf Park|60.078|23.671|18||Raasepori
+Karjalohjan frisbeegolfrata|60.252|23.739|4|karjalalohjan-frisbeegolfrata|Lohja
+Karkkilan frisbeegolfrata|60.537|24.209|18|karkkilan_frisbeegolfrata|Karkkila
+Karkun frisbeegolfrata|61.446|23.047|12||Sastamala
+Karsikon frisbeegolfrata|62.607|29.793|9|karsikon_frisbeegolfrata|Joensuu
+Karstula frisbeegolf|62.889|24.776|18|karstula_frisbeegolf|Karstula
+Kartanonkoski MultiGolfPark|60.279|24.956|9||Vantaa
+Karttulan esteetön frisbeegolfrata|62.891|26.965|9||Kuopio
+Karttulan frisbeegolfrata|62.891|26.965|18||Kuopio
+Karvian frisbeegolf|62.138|22.568|10||Karvia
+Karvion frisbeegolfrata|62.509|28.656|9||Heinävesi
+Karvoskylän koulun frisbeegolfrata|63.856|25.149|5||Nivala
+Kaskisten frisbeegolfrata|62.391|21.230|9|kaskisten_frisbeegolfrata|Kaskinen
+Kastelholm DiscGolfPark|60.230|20.084|9||Sund
+Katinkulta DiscGolfPark|64.149|28.244|9|katinkulta_dgp|Sotkamo
+Kauhava DiscGolfPark|63.091|23.066|9|kauhava_discgolfpark|Kauhava
+Kaupinkangas DiscGolfPark|63.166|22.820|18||Kauhava
+Kauppakeskus Tuulosen Puistorata|61.105|24.863|6||Hämeenlinna
+Kaustisen frisbeegolfrata|63.545|23.687|18||Kaustinen
+Kauvatsa frisbeegolf|61.328|22.517|9||Kokemäki
+Kauvonniemen frisbeegolfrata|61.744|29.382|18||Savonlinna
+Keinonkankaan frisbeegolfrata|64.518|25.651|9||Siikalatva
+Keinukallion frisbeegolfrata|60.387|25.135|18|keinukallio|Kerava
+Kekäleniemen frisbeegolfrata|61.403|29.188|7||Rautjärvi
+Kelho School DiscGolfPark|61.271|23.852|6||Lempäälä
+Keljonkankaan frisbeegolfrata|62.192|25.722|18|keljonkankaan_frisbeegolfrata|Jyväskylä
+Kemijärven frisbeegolfrata|66.703|27.425|18||Kemijärvi
+Kemin frisbeegolfrata Ajos|65.682|24.580|18||Kemi
+Kemiran frisbeegolfrata|61.286|22.703|18|kemiran_frisbeegolfrata|Sastamala
+Kepola School DiscGolfPark|61.123|22.305|6||Säkylä
+Keravanjoen monitoimitalon frisbeegolfrata|60.403|25.122|6||Kerava
+Kerkkoo frisbeegolf|60.457|25.636|4||Porvoo
+Kerttula DiscGolfPark|60.494|22.157|10|kerttula-dgp|Raisio
+Keski-Palokan koulun frisbeegolfrata|62.292|25.713|6|keski_palokan_koulun_frisbeegolfrata|Jyväskylä
+Keskuskenttä|62.614|22.402|10||Kurikka
+Keskuskoulun frisbeegolfrata|60.853|23.047|6|keskuskoulun_frisbeegolfrata|Loimaa
+Keskusliikuntapuisto|60.414|22.359|12||Kaarina
+Keskusurheilupuiston frisbeegolfrata|60.742|24.767|5||Riihimäki
+Kesälahden Sortolammen frisbeegolfrata|61.897|29.833|18||Kitee
+Kesälahti frisbeegolfrata|61.892|29.828|5||Kitee
+Kettulanvuori|62.260|25.185|18||Petäjävesi
+Ketvelniemen frisbeegolfrata|62.270|24.683|10||Keuruu
+Keurusselän frisbeegolfpuisto|62.212|24.645|18||Keuruu
+Kiihtelysvaaran frisbeegolfrata|62.482|30.260|9||Joensuu
+Kiikalan Leijonarata|60.457|23.572|6||Salo
+Kiikan koulun frisbeegolfrata|61.328|22.762|9||Sastamala
+Kiilopää frisbeegolf|68.347|27.460|19||Inari
+Kiipulasäätiön frisbeegolfrata|60.892|24.718|22|kiipula_turenki|Janakkala
+Kiistalan frisbeegolfrata|67.864|25.344|9||Kittilä
+Kiljavan Opisto|60.507|24.693|7||Nurmijärvi
+Kilpijärven koulu|63.577|27.214|6||Iisalmi
+Kinnulan frisbeegolf|63.365|24.977|18|kinnulan_frisbeegolf|Kinnula
+Kiperin frisbeegolfrata|61.078|22.163|18||Eura
+Kirikallio DiscGolfPark|60.962|21.588|19|kirikallio_discgolfpark|Pyhäranta
+Kirintövaaran frisbeegolfrata|66.106|28.282|9||Posio
+Kirjurinluodon frisbeegolfpuisto|61.495|21.780|21|kirjurinluodon_frisbeegolfpuisto|Pori
+Kirkko-/Koivuniemenpuisto|62.594|29.755|8|koivuniemenpuisto|Joensuu
+Kirkkokukkulan frisbeegolfrata|64.771|24.872|9||Siikajoki
+Kirkkolahden frisbeepuisto|61.667|24.358|12||Orivesi
+Kirkkonummen frisbeegolfrata|60.174|24.401|18|kirkkonummen_frisbeegolfrata|Kirkkonummi
+Kirkkonummi MultiGolfPark|60.155|24.527|6||Kirkkonummi
+Kirkonkylä DiscGolfPark|61.245|26.062|6||Heinola
+Kirkonkylän koulu|61.361|24.659|4|kirkonkylan_koulu|Pälkäne
+Kirkonmäen frisbeegolfrata|65.009|24.715|12||Hailuoto
+Kisakallio|60.321|24.044|6||Lohja
+Kitinkangas DiscGolfPark|63.907|23.947|18||Kannus
+Kitkan frisbeegolfrata|63.267|23.131|18|kitkan_frisbeegolfrata|Kauhava
+Kittilä DiscGolfPark|67.650|24.908|9|kittila-dgp|Kittilä
+Kiuaskallion frisbeegolfrata|62.502|22.767|18||Kurikka
+Kiuruvesi DiscGolfPark|63.660|26.575|18||Kiuruvesi
+Kivijärvenkankaan frisbeegolfrata|64.142|26.220|18||Pyhäntä
+Kivikon frisbeegolfrata|60.238|25.056|18|kivikon_frisbeegolfrata|Helsinki
+Kiviristi frisbeegolf|62.974|23.007|||Lapua
+Kivitaipaleen frisbeegolfrata|66.319|25.928|9||Rovaniemi
+Klamilan frisbeegolfrata|60.508|27.479|18||Virolahti
+Kodisjoen koulun frisbeegolfrata|61.027|21.690|6||Rauma
+Koiviston koulun frisbeegolfrata|62.532|25.738|7||Äänekoski
+Koivuhaan frisbeegolfrata|63.824|23.072|||Kokkola
+Koivusaari DiscGolfPark|60.757|26.784|9|koivusaari_discgolfpark|Kouvola
+Kokemäki DiscGolfPark|61.254|22.353|12|kokemaki_discgolfpark|Kokemäki
+Kokkokangas DiscGolfPark|65.822|24.175|18||Tornio
+Kolarin frisbeegolfrata|67.333|23.793|9||Kolari
+Kolho DiscGolfPark|62.142|24.519|9||Mänttä-Vilppula
+Kolin frisbeegolfrata|63.164|29.822|9|kolin_frisbeegolfrata|Lieksa
+Koliski Disc Golf|63.099|29.819|18||Lieksa
+Kommatti DiscGolfPark|67.437|26.706|21||Sodankylä
+Konnarin frisbeegolfrata|61.069|25.012|9||Hämeenlinna
+Kontiomäen frisbeegolf|64.332|28.101|9||Paltamo
+Kontiomäen koulun frisbeegolfrata|64.338|28.091|4||Paltamo
+Kontiorannan frisbeegolfrata|62.720|29.826|20||Kontiolahti
+Korkeakangas DiscGolfPark|61.252|24.085|18||Valkeakoski
+Korkeamaan frisbeegolfrata|66.111|28.177|12||Posio
+Korpilahden frisbeegolfrata|62.023|25.552|20||Jyväskylä
+Korpisaaren frisbeegolfrata|62.722|22.512|9||Ilmajoki
+Korpisen frisbeegolfrata|65.157|27.714|8||Pudasjärvi
+Korppoo DiscGolfPark|60.173|21.566|9||Parainen
+Korsholm frisbeegolf|63.126|21.710|18||Mustasaari
+Korsnäs DiscGolfPark|62.828|21.262|6||Korsnäs
+Kortekumpu frisbeegolf|61.492|24.017|18||Kangasala
+Korvenkylä DiscGolfPark|60.706|26.697|11||Kouvola
+Koskenkylä - Forsby|60.496|25.939|9||Loviisa
+Koskenselän frisbeegolfrata|61.540|28.160|9||Puumala
+KoskiGolf|60.925|26.659|9||Kouvola
+Koskin frisbeepuisto|61.471|22.191|4||Ulvila
+Kostamon frisbeegolfrata|66.788|27.472|9||Kemijärvi
+Kotalahden kylätalo|62.561|27.570|6||Leppävirta
+Kotkatharjun frisbeegolf|62.179|27.881|18||Joroinen
+Koukkarin frisbeegolfrata|62.553|23.060|9|koukkarin_frisbeegolfrata|Seinäjoki
+Koukku frisbeegolf|61.894|22.262|9||Kankaanpää
+Kraken Raahen frisbeegolfpuisto|64.665|24.535|18||Raahe
+Kristillisen kansanopiston frisbeegolfrata|65.941|26.532|18|kristillisen_kansanopiston_frisbeegolfrata_ranua|Ranua
+Kruunupuiston frisbeegolfrata|61.785|29.313|9||Savonlinna
+Kruunupyyn frisbeegolfrata|63.729|23.029|9||Kruunupyy
+Kuha DiscPark|65.901|26.727|9||Ranua
+Kuhmoisten DiscGolfPark|61.574|25.175|18|kuhmoisten_dgp|Kuhmoinen
+Kuivalahti frisbeegolf|61.273|21.591|5||Eurajoki
+Kuivaniemen frisbeegolfrata|65.603|25.201|9||Ii
+Kukonkoivu frisbeegolf|60.989|25.428|18||Hollola
+Kulennoisten frisbeegolfrata|61.825|29.248|9||Savonlinna
+Kultahiekka frisbeegolf|60.387|24.083|9||Lohja
+Kultaranta Resort|60.456|21.950|9||Naantali
+Kumparepuisto|60.524|26.970|9||Kotka
+Kumpeli DiscGolfPark|61.206|26.017|9||Heinola
+Kuninkaanlähteen Caravanalue|61.778|22.527|9||Kankaanpää
+Kuokkalan frisbeegolfrata|62.220|25.773|10|kuokkalan_frisbeegolfrata|Jyväskylä
+Kuorevirran frisbeegolfrata|63.659|26.619|12||Kiuruvesi
+Kuortane DiscGolfPark|62.819|23.504|18|kuortane_dgp|Kuortane
+Kuortti DiscGolfPark|61.429|26.436|9||Mäntyharju
+Kurittula frisbeegolf|60.568|22.105|9||Masku
+Kurun frisbeegolfrata|61.872|23.717|9||Ylöjärvi
+Kusiaismäen frisbeegolfrata|62.690|25.303|18||Saarijärvi
+Kustavin frisbeegolfrata|60.547|21.361|18||Kustavi
+Kuukanniemen frisbeegolfrata|61.079|27.945|9||Lemi
+KuukasFrisbee|65.800|26.931|9||Ranua
+Kuusamon Tropiikki|66.001|29.168|9|holidayclub_kuusamo|Kuusamo
+Kuusamon liikuntakeskuksen frisbeegolfrata|65.972|29.183|6||Kuusamo
+Kuusjoen Vähäjärvi|60.585|23.236|9||Salo
+Kuvansi frisbeegolf|62.261|27.877|6||Joroinen
+Kylmäkoski DiscGolfPark|61.162|23.648|27|kylmakoski_discgolfpark|Akaa
+Kylmäluoma frisbeegolf|65.585|28.900|18|kylmaluoma_frisbeegolf|Taivalkoski
+Kyläsaaren frisbeegolfrata|61.540|21.675|18||Pori
+Kyrölän frisbeegolfrata|63.045|22.112|12||Vaasa
+Kyrön frisbeegolfrata|60.695|22.750|9||Pöytyä
+Kyy York DG|63.050|24.560|9||Kyyjärvi
+Kyyjärvi DiscGolfPark|63.035|24.565|22||Kyyjärvi
+Kyösti Kallion koulun frisbeegolfrata|63.923|24.967|5||Nivala
+Käenkosken frisbeegolfrata|62.041|23.041|18||Parkano
+Käenpesä DG|64.067|24.528|19|kaenpesa_dg|Ylivieska
+Kähtävän frisbeegolfrata|64.125|24.326|8||Alavieska
+Käpälikön frisbeegolf|62.770|22.814|9||Seinäjoki
+Käringsund DiscGolfPark|60.239|19.549|9||Eckerö
+Kärmekallion frisbeegolfrata|64.059|23.677|18||Kalajoki
+Käsämän frisbeegolfrata|62.637|29.378|9||Liperi
+Kätkänjoen frisbeegolfrata|62.703|23.659|9||Alavus
+Kätönlahti School DiscGolfPark|64.233|27.770|6|katonlahti_schooldiscgolfpark|Kajaani
+Käylän frisbeegolfrata|66.296|29.146|9||Kuusamo
+Käyrälampi DiscGolfPark|60.887|26.764|18||Kouvola
+Kållby frisbeegolfbana|63.623|22.919|9||Pedersören kunta
+Kökar DiscGolfPark|59.929|20.971|12||Kökar
+Köykkyri DiscGolfPark|64.902|25.559|18|koykkyri_dgp|Kempele
+Köykärinmäki DiscGolfPark|63.828|23.199|18|koykarinmaki_dgp|Kokkola
+Laajalahti frisbeegolf|63.799|23.023|18||Kokkola
+Laajaniemen leirikeskuksen frisbeegolfrata|62.679|25.822|9||Äänekoski
+Laajis frisbeegolf|62.257|25.695|18|laajis_frisbeegolf|Jyväskylä
+Laakkolan frisbeegolfrata|64.232|25.764|6||Siikalatva
+Laakspohja Disc Golf Course|60.274|24.125|18||Lohja
+Lahdenperän frisbeegolfrata|61.242|21.570|6|lahdenperan_frisbeegolfrata|Eurajoki
+Laihian frisbeegolfrata|62.977|22.042|18||Laihia
+Laitakallion frisbeegolfrata|64.142|25.372|11|laitakallion_frisbeegolfrata|Haapavesi
+Laitikkalan frisbeegolfrata|61.260|24.352|3||Pälkäne
+Laitilan frisbeegolfrata|60.885|21.722|24||Laitila
+Lakis frisbee|63.108|23.810|18||Vimpeli
+Lakisto frisbeepark|60.350|24.654|18||Espoo
+Lammiharju DiscGolfPark|61.062|23.649|18|lammiharju_discgolfpark|Urjala
+Lammin frisbeegolfrata|61.083|25.003|6||Hämeenlinna
+Lamminsuon frisbeegolfpuisto|61.867|25.193|10||Jämsä
+Lampipuisto frisbeegolf|61.896|25.180|4||Jämsä
+Lande DiscGolfPark|60.108|23.806|20||Raasepori
+Lapin urheiluopisto|66.499|25.770|12||Rovaniemi
+Lapinjärvi DiscGolfPark|60.610|26.171|9||Lapinjärvi
+Lapinlahti DiscGolfPark|63.358|27.401|18||Lapinlahti
+Lapinmäen virkistysalue|64.294|24.167|6||Kalajoki
+Lappajärven urheilupuiston frisbeegolfrata|63.213|23.632|9||Lappajärvi
+Lappfors DiscGolfPark|63.527|23.203|18||Pedersören kunta
+Lappi DiscGolfPark|61.093|21.856|18||Rauma
+Lappo DiscGolfPark|60.317|20.984|18||Brändö
+Lappohja|59.901|23.250|18||Hanko
+Lapunmäki frisbeegolf|62.631|26.279|9||Konnevesi
+Larsmo Disc Golf Course|63.760|22.738|18||Luoto
+Lasin talvirata|60.735|24.736|9||Riihimäki
+Lassila frisbeegolf|60.921|26.610|12||Kouvola
+Lastujärven frisbeegolfrata|60.932|24.679|18||Janakkala
+Lastumäki DiscGolfPark|61.163|23.869|9|lastumaki_dgp|Akaa
+Lastusten koulun frisbeegolfrata|61.321|23.889|6||Lempäälä
+Lattomeren frisbeegolfrata|61.384|21.801|12||Nakkila
+Latumajan frisbeegolfrata|61.167|21.604|12||Rauma
+Laukaan kirkonkylän frisbeegolfrata|62.417|25.961|9||Laukaa
+Launonen DiscGolfPark|60.747|24.598|18||Loppi
+Laurikkalan frisbeegolfrata|63.744|25.329|6||Haapajärvi
+Laurinkylän frisbeegolfrata|62.258|26.200|9||Laukaa
+Lausteen frisbeegolfpuisto|60.428|22.347|24|lausteen_frisbeegolfpuisto|Turku
+Lauttakylän puttiparkki|61.184|22.693|||Huittinen
+Lehmonkärki frisbeegolf|61.248|25.424|18||Asikkala
+Lehtikangas DiscGolfPark|64.207|27.742|9|lehtikangas_discgolfpark|Kajaani
+Lehtomäen frisbeegolfrata|64.251|25.880|20||Siikalatva
+Leijona frisbeegolf|61.558|29.505|9||Parikkala
+Leineperin Ruukin frisbeegolfrata|61.444|22.099|9|leineperin_ruukin_frisbeegolfrata|Ulvila
+Leivolanlahti DiscGolfPark|64.141|28.323|9||Sotkamo
+Leivonmäen frisbeegolfrata|61.917|26.124|6||Joutsa
+Lemmenlaakson frisbeegolfrata|60.481|25.157|18||Järvenpää
+Lemmensillanpuisto|62.313|27.866|12||Varkaus
+Lempyyn frisbeegolfrata|62.648|27.367|5||Suonenjoki
+Lentävänniemi School DiscGolfPark|61.525|23.698|3||Tampere
+Lepaan multigolfrata|61.112|24.328|9||Hattula
+Lepolan frisbeegolfrata|60.959|27.784|9||Luumäki
+Leppäveden frisbeegolfrata|62.333|25.832|18||Laukaa
+Lestijärvi DiscGolfPark|63.532|24.615|18||Lestijärvi
+Levi Golfin multigolfrata|67.801|24.872|3||Kittilä
+Levi Green DiscGolfPark|67.787|24.817|18|levi_green_discgolfpark|Kittilä
+Levi Red DiscGolfPark|67.784|24.854|18||Kittilä
+Liedon frisbeegolfrata|60.499|22.447|18||Lieto
+Lieksa Disc Golf|63.325|30.025|9|lieksa_disc_golf|Lieksa
+Lieksan frisbeegolfrata|63.302|30.023|18||Lieksa
+Liikunta-alueen frisbeegolfrata|64.760|25.650|||Tyrnävä
+Liikuntapuiston frisbeegolfrata|62.615|25.712|18|aanekosken_liikuntapuisto|Äänekoski
+Liljendal frisbeegolf|60.572|26.075|18||Loviisa
+Lilla VK|60.118|19.967|6||Jomala
+Linnavuori DiscGolfPark|61.492|23.354|18||Nokia
+Lions Club Mariehamn DiscGolfPark|60.098|19.926|9||Maarianhamina - Mariehamn
+Liperin frisbeegolfrata|62.525|29.404|18||Liperi
+Lohilahti frisbeegolf|61.608|28.701|9||Sulkava
+Lohja Spa & Resort|60.257|23.752||lohja_spa_resort|Lohja
+Lohka DG|62.266|25.760|6||Jyväskylä
+Loimaan frisbeegolfrata|60.843|23.012|18||Loimaa
+Loimijoki frisbeegolf|60.814|23.235|9||Ypäjä
+Lokalahden frisbeegolfrata|60.691|21.461|19||Uusikaupunki
+Lomakeskus Huhmarin frisbeegolfrata|62.779|29.546|6||Polvijärvi
+Lomakeskus Revontuli|62.331|26.520|18|lomakeskus_revontuli|Hankasalmi
+Lootholma DiscGolfPark|60.530|21.368|9|lootholma_discgolfpark|Kustavi
+Loppi DiscGolfPark|60.715|24.449|18||Loppi
+Lossisaari DiscGolfPark|63.189|26.344|9||Keitele
+Loukosten frisbeegolf|61.117|21.908|9||Eura
+Loviisan frisbeegolfrata|60.410|26.233|21|loviisan_frisbeegolfrata|Loviisa
+Luhangan frisbeegolfrata|61.834|25.831|6||Luhanka
+Lumijoki DiscGolfPark|64.826|25.195|9||Lumijoki
+Luolavuoren frisbeegolfpuisto|60.428|22.286|18||Turku
+Luoma-ahon frisbeegolfrata|63.077|23.869|12||Alajärvi
+Luopioisten frisbeegolfrata|61.360|24.649|18|luopioisten_frisbeegolfrata|Pälkäne
+Luosto DiscGolfPark|67.155|26.907|18||Sodankylä
+Luumäki DiscGolfPark|60.922|27.555|18||Luumäki
+Luvia frisbeegolfpuisto|61.367|21.646|12||Eurajoki
+Lykynlammen frisbeegolfrata|62.659|29.655|18||Kontiolahti
+Lyytikkälän frisbeegolfrata|61.014|28.406|18||Lappeenranta
+Länkipohjan frisbeegolf|61.733|24.803|10||Jämsä
+Maaninka DiscGolfPark|63.153|27.307|9||Kuopio
+Maarian frisbeegolfrata|60.536|22.347|9||Turku
+Maasydänjärven mielensäpahoittajan frisbeegolfrata|63.725|24.783|18||Sievi
+Majvik DiscGolfPark|60.166|24.554|9||Kirkkonummi
+Maksinharjun frisbeegolfrata|64.352|26.261|20||Siikalatva
+Malilan koulun frisbeegolfrata|63.960|25.180|4||Nivala
+Malluusen frisbeegolfrata|62.744|23.472|18||Kuortane
+Malmin frisbeegolfrata|60.257|25.042|9||Helsinki
+Malminiityn frisbeegolfrata|60.316|25.041|9||Vantaa
+Mammankaivon frisbeegolfrata|64.132|29.537|12|mammankaivon_frisbeegolfrata|Kuhmo
+Manamansalon Portin frisbeegolfrata|64.397|27.126|6||Vaala
+Mankolan koulun frisbeegolfrata|62.269|25.726|6||Jyväskylä
+Marjaniemi DiscGolfPark|60.298|22.864|9||Sauvo
+Markkuu DiscGolfPark|64.786|25.799|9||Tyrnävä
+Martonvaaran frisbeegolfrata|63.039|29.441|9||Polvijärvi
+Marttilan frisbeegolfrata|60.590|22.889|22||Marttila
+Marttisen frisbeegolf|62.264|23.723|9|nuorisokeskus-marttinen|Virrat
+Maskenin frisbeegolfrata|63.685|22.700|9||Pietarsaari
+Masku frisbeegolf|60.547|22.132|18|masku_frisbeegolf|Masku
+Massin liikuntakeskuksen frisbeegolfrata|61.395|21.837|9||Ulvila
+Maxmon frisbeegolfrata|63.212|22.041|9||Vöyri
+Meilahti|60.191|24.898|16||Helsinki
+Mellilänjärvi DiscGolfPark|60.755|22.894|18|mellilanjarvi_discgolfpark|Loimaa
+Mellonmäen frisbeegolfrata|61.162|28.747|18||Imatra
+Melontakeskuksen puttiparkki|65.574|28.230|||Taivalkoski
+Merenlahden frisbeegolfrata|61.107|28.028|9||Taipalsaari
+Meri-Toppila frisbeegolf|65.045|25.428|18||Oulu
+Merikaarron frisbeegolfrata|63.062|21.960|10||Vaasa
+Meripuiston frisbeegolfrata|63.856|23.114|5|meripuiston_frisbeegolfrata|Kokkola
+Metelin frisbeegolfrata|64.401|27.858|9|metelin_frisbeegolfrata|Paltamo
+Metsokankaan koulun frisbeegolfrata|64.945|25.545|3||Oulu
+Metsäkalteva frisbeegolf|60.604|24.872|||Hyvinkää
+Metsäkartano|63.586|28.558|11||Rautavaara
+Metsäkylän frisbeegolfrata|60.664|27.072|9||Hamina
+Metsämaa DiscGolfPark|60.940|23.155|9||Loimaa
+Miedon koulun frisbeegolfrata|62.566|22.290|6||Kurikka
+Miehikkälän frisbeegolfrata|60.680|27.683|18||Miehikkälä
+Mieluskylän frisbeegolfrata|64.173|25.158|7||Haapavesi
+Mietaan Kierros|62.568|22.285|18||Kurikka
+Mikkalan maalaistalo|63.030|28.525|9||Kaavi
+Mikkalan maalaistalo Forest|63.030|28.526|9||Kaavi
+Mikkelin frisbeegolfpuisto, Siekkilä|61.699|27.228|32|mikkelin_frisbeegolfpuisto|Mikkeli
+Mikkelin kampuksen frisbeegolfpuisto|61.681|27.262|6||Mikkeli
+Mikko Rantasen frisbeegolfrata|60.609|22.073|18||Nousiainen
+Mikkolan Nuorisotila|60.342|25.092|||Vantaa
+Mikonpuisto DiscGolfPark|61.169|28.756|9|mikonpuisto_dgp|Imatra
+Monttupuiston frisbeegolfrata|61.046|27.968|9||Lemi
+Mossala Island Resort DiscGolfPark|60.288|21.439|18|mossala-island-resort-dgp|Parainen
+Mouhi FG|61.512|23.018|18|mouhi_fg|Sastamala
+Muhos DiscGolfPark|64.810|26.006|18||Muhos
+Muijala|60.288|24.190|5||Lohja
+Mukkula DiscGolfPark (Forest)|61.011|25.676|18|mukkula-dgp-forest|Lahti
+Mukkula DiscGolfPark (Park)|61.014|25.670|18|mukkula-dgp-park|Lahti
+Multian frisbeegolfrata|62.415|24.800|22||Multia
+Multian urheilukentän frisbeegolfrata|62.410|24.799|7||Multia
+Munapirtin frisbeegolfrata|60.405|26.569|21||Pyhtää
+Munkkiniemi|60.200|24.870|7||Helsinki
+Muonio frisbeegolf|67.963|23.677|9||Muonio
+Muonion Kirin frisbeegolfrata|67.816|23.680|18||Muonio
+Murron frisbeegolfrata|64.836|25.696|18||Tyrnävä
+Muurasjärven frisbeegolfrata|63.545|25.235|8||Pihtipudas
+Muuratharju frisbeegolf|62.117|25.662|9||Muurame
+Muuruveden frisbeegolfrata|63.013|28.211|19||Kuopio
+Myllykylä frisbeegolf|60.900|22.707|9||Oripää
+Myllymäen AM-rata, Jämsä|61.916|25.142|9||Jämsä
+Myllymäen frisbeegolfrata, Kankaanpää|61.807|22.386|9|myllymaen_frisbeegolfrata_kankaanpaa|Kankaanpää
+Myllymäen frisbeegolfrata, Lappeenranta|61.039|28.223|20|myllymaen_frisbeegolfrata_lappeenranta|Lappeenranta
+Myllymäki DiscGolfPark|61.916|25.140|18|myllymaki_dgp|Jämsä
+Mynämäki DiscGolfPark|60.667|22.004|18|mynamaki_dgp|Mynämäki
+Myrkyn frisbeegolfrata|62.385|21.549|9||Karijoki
+Myrskylän frisbeegolfrata|60.671|25.870|7||Myrskylä
+Mälkiän frisbeegolfrata|61.077|28.296|6||Lappeenranta
+Mäntsälän frisbeegolfpuisto|60.655|25.290|18|mantsalan_frisbeegolfpuisto|Mäntsälä
+Mäntyharju DiscGolfPark|61.420|26.881|9|mantyharju-dgp|Mäntyharju
+Mäntyrannan frisbeegolfrata|64.789|26.124|18||Muhos
+Mäntyvaaran frisbeegolfrata|66.507|25.623|18||Rovaniemi
+Mäntän frisbeegolfrata|62.037|24.618|9|mantan_frisbeegolfrata|Mänttä-Vilppula
+Märynummen frisbeegolfrata|60.445|23.053|18||Salo
+Mäyriä DiscGolfPark|61.342|23.643|12||Lempäälä
+Mäyränperän frisbeegolfrata|64.203|25.034|9|mayranperan-frisbeegolf-rata|Oulainen
+Mörönpuro DiscGolfPark|63.624|24.400|18||Toholampi
+Möttösen koulun frisbeegolfrata|63.180|24.538|9||Perho
+NORA-frisbeegolf|64.142|25.420|5||Haapavesi
+Naamivaaran frisbeegolfrata|66.942|23.897|18||Pello
+Naissaaren frisbeegolfrata|62.245|25.890|9||Jyväskylä
+Nakertajan lähiliikuntapaikka|64.250|27.698|6|nakertajan_lahiliikuntapaikka|Kajaani
+Nakkilan frisbeegolfrata|61.368|22.019|9||Nakkila
+Napapiirin frisbeegolfpuisto|66.518|25.850|18||Rovaniemi
+Narvan frisbeegolfrata|61.297|23.506|9||Vesilahti
+Nauvon frisbeegolfrata|60.197|21.909|6||Parainen
+Nellimin kerhotalo|68.848|28.323||nellimin_kerhotalo|Inari
+Nerkoo DiscGolfPark|63.410|27.346|9||Lapinlahti
+Neuskin frisbeegolfrata|60.551|27.058|12||Hamina
+Niemenrannan koulun frisbeegolfrata|64.959|25.366|6||Oulu
+Niemilomien frisbeegolfrata|62.347|28.025|9||Leppävirta
+Niemisjärvi frisbeegolf|62.288|26.338|9||Hankasalmi
+Niinikoski frisbeegolf|60.783|25.919|9||Orimattila
+Niittylahden frisbeegolfrata|62.509|29.820|12||Joensuu
+Nikkilä DiscGolfPark|60.392|25.268|18|nikkila_dgp|Sipoo
+Nilsiän frisbeegolfrata|63.205|28.098|9||Kuopio
+Nissinkankaan frisbeegolf|63.357|23.496|18||Evijärvi
+Nivalan frisbeegolfrata AM|63.920|24.963|9||Nivala
+Nivalan frisbeegolfrata PRO|63.920|24.963|18||Nivala
+Nojanmaa frisbeegolf|61.877|28.933|12||Savonlinna
+Nokia DiscGolfPark|61.483|23.527|18|nokia_discgolfpark|Nokia
+Noljakan frisbeegolfrata|62.626|29.685|9||Joensuu
+Norra Vallgrund frisbeegolfbana|63.187|21.297|10||Mustasaari
+Norrvalla discgolfbana|63.154|22.275|9||Vöyri
+Norssin frisbeegolfrata|60.449|22.357|9||Turku
+Nostava DiscGolfPark|60.940|25.544|9||Hollola
+Nousulahden perherata|63.121|25.079|6||Kivijärvi
+Nuijamaan frisbeegolfrata|60.962|28.533|9||Lappeenranta
+Nukarin frisbeegolf|60.504|24.932|18||Nurmijärvi
+Nukkumatin frisbeegolfrata|65.058|26.310|9||Oulu
+Nummelanharjun frisbeegolfrata|60.326|24.277|18|nummelanharjun_frisbeegolfrata|Vihti
+Nummen frisbeegolfrata|60.399|23.883|9|nummen_frisbeegolfrata|Lohja
+Nummenmäki DiscGolfPark|60.649|24.889|21||Hyvinkää
+Nummijärvi frisbeegolf|62.279|22.436|18||Kauhajoki
+Nunnan frisbeegolfrata|60.447|22.436|18||Kaarina
+Nuorisokeskus Oivanki|66.075|29.017|9|nuorisokeskus_oivanki|Kuusamo
+Nurmijärven frisbeegolfrata|60.465|24.819|18||Nurmijärvi
+Nurmijärvi Golf (18)|60.500|24.576|18||Nurmijärvi
+Nurmijärvi Golf (9)|60.500|24.576|9||Nurmijärvi
+Nurmijärvi MultiGolfPark|60.400|24.758|4||Nurmijärvi
+Nuvan frisbeegolfrata|60.807|21.405|9|uimahallin_frisbeegolfrata|Uusikaupunki
+Ohrasaaren frisbeegolfrata|61.497|25.679|9||Sysmä
+Oittaa frisbeegolf - Camping|60.240|24.661|18||Espoo
+Oittaa frisbeegolf - Kalliometsä|60.240|24.663|18|oittaa_frisbeegolf_kalliometsa|Espoo
+Oittaa frisbeegolf - Rantapuisto|60.240|24.663|9||Espoo
+Ollilan Tuvan frisbeegolfrata|62.592|29.577|3||Liperi
+Onervan frisbeegolfrata|62.226|25.707|9||Jyväskylä
+Onnenrinne DiscGolf|64.883|25.874|9||Muhos
+Ontonnevan frisbeegolfrata|63.160|23.064|18||Kauhava
+Orimattilan kiekkopuisto|60.813|25.739|18|orimattilan_kiekkopuisto|Orimattila
+Oripään OKRA-rata|60.864|22.733|24|oripaan_okra-rata|Oripää
+Orivesi DiscGolfPark|61.662|24.338|18|orivesi_discgolfpark|Orivesi
+Otanmäki DiscGolfPark|64.108|27.102|18||Kajaani
+Oulainen DiscGolfPark|64.293|24.973|18||Oulainen
+Oulujärvi DiscGolfPark Vaala Pro|64.568|26.878|20|oulujarvi-discgolfpark-vaala|Vaala
+Paajalanmäki|62.505|27.776|18||Leppävirta
+Paavo Halosen urheilupuisto|65.667|25.064|9||Simo
+Paavonkallio|63.218|24.426|19||Perho
+Padasjoen frisbeegolfrata|61.362|25.282|18||Padasjoki
+Pahkamäen frisbeegolfrata|60.560|22.446|6||Lieto
+Pahkavuoren frisbeegolfrata|60.385|23.152|12||Salo
+Paiholan frisbeegolfrata|62.683|29.935|18||Kontiolahti
+Paimio DiscGolfPark|60.456|22.722|18|paimio-dgp|Paimio
+Paimio MultiGolfPark|60.456|22.723|6||Paimio
+Pajarin frisbeegolfrata|65.731|24.574|9||Kemi
+Pajulahti|60.969|25.942|18||Lahti
+Pajuniitty MultiGolfPark|60.327|24.321|9||Vihti
+Paljakka Disc Golf Center|64.677|27.947|9|paljakka_disc_golf_center|Puolanka
+Palkki frisbeegolf|64.752|25.690|18||Tyrnävä
+Palmusen puiston frisbeegolfrata|60.885|21.706|6|palmusen_puiston_frisbeegolfrata|Laitila
+Paloheinän frisbeegolfrata|60.254|24.915|18||Helsinki
+Paloisvuori DiscGolfPark|63.561|27.243|18|paloisvuori_discgolfpark|Iisalmi
+Palojärven frisbeepuisto|66.634|25.041|20||Rovaniemi
+Palokan frisbeegolf|62.288|25.738|6||Jyväskylä
+Palomiehen puisto DiscGolfPark|60.731|24.766|5||Riihimäki
+Paltasen frisbeegolf|62.327|26.910|9||Pieksämäki
+Panelian frisbeegolfrata|61.221|21.990|9|panelian_frisbeegolfrata|Eura
+Pansio DiscGolfPark|60.452|22.160|14|pansio_discgolfpark|Turku
+Pappilan frisbeegolfpuisto|61.415|26.836|21||Mäntyharju
+Pappilankangas frisbeegolfrata|62.445|21.691|18||Teuva
+Pappilanniemi frisbeegolf|61.187|24.057|18||Valkeakoski
+Pargas DiscGolfPark|60.307|22.303|6|pargas-dgp|Parainen
+Parikkala DiscGolfPark|61.535|29.509|9|parikkala_discgolfpark|Parikkala
+Parkkivuori DiscGolfPark|62.019|24.520|18||Mänttä-Vilppula
+Parolannummen frisbeegolfrata|61.036|24.352|12|parolannummen_frisbeegolfrata|Hattula
+Paskokankaan frisbeegolfrata|64.202|25.931|9||Siikalatva
+Patanan frisbeegolfrata|63.320|23.893|18||Veteli
+Patokosken frisbeegolfrata|66.859|25.459|9||Rovaniemi
+Pedersöre MultiGolfPark|63.605|22.789|9|pedersore_multigolfpark|Pedersören kunta
+Peikkometsän frisbeegolfrata|62.836|27.700|14|peikkometsan_frisbeegolfrata|Kuopio
+Peippoosen frisbeegolfrata|62.997|22.163|9||Isokyrö
+Pekkalan frisbeegolfrata|66.340|26.882|9||Rovaniemi
+Pekolan frisbeegolfrata|61.047|24.443|7||Hattula
+Pelkosenniemi DiscGolfPark|67.112|27.507|9|pelkosenniemi_dgp|Pelkosenniemi
+Peltokankaan frisbeegolfrata|63.132|25.038|18|peltokankaan_frisbeegolfrata|Kivijärvi
+Peltolammi frisbeegolf|61.455|23.750|4||Tampere
+Peltosalmen urheilupuisto|63.518|27.242|10||Iisalmi
+Perheniemen frisbeegolfrata|60.852|26.212|6||Iitti
+Perniö DiscGolfPark|60.209|23.135|18|pernio-dgp|Salo
+Pernun frisbeegolfrata|64.098|23.900|9||Kalajoki
+Pernå discgolf|60.449|26.034|18||Loviisa
+Perttulan frisbeegolfpuisto|60.638|24.830|9||Hyvinkää
+Peterzens DiscGolfPark|60.496|21.441|18||Kustavi
+Petolahden frisbeegolfrata|62.830|21.428|6||Maalahti
+Petäjämäen urheilukeskus|63.580|24.966|18||Reisjärvi
+Petäjäsuo DiscGolfPark (Birdie)|60.497|26.833|6||Kotka
+Petäjäsuo Eagle (AM) DiscGolfPark|60.497|26.834|20|petajasuo-eagle-am-dgp|Kotka
+Petäys Resort|61.159|24.321|9||Hattula
+Peuhu DiscGolfPark|64.920|25.299|9||Oulu
+Peurunka DG|62.435|25.903|20||Laukaa
+Peurunka DG Esteetön|62.436|25.893|5||Laukaa
+Pickala Golf Garden|60.074|24.278|||Siuntio
+Pieksämäki DiscGolfPark|62.289|27.076|6||Pieksämäki
+Pielavesi DiscGolfPark|63.231|26.773|9||Pielavesi
+Pihlajavesi frisbeegolf|62.342|24.357|10||Keuruu
+Pihtipudas DiscGolfPark|63.365|25.570|18|pihtipudas_discgolfpark|Pihtipudas
+Piikkiön koulukeskus|60.427|22.526|5||Kaarina
+Piispala DiscGolf Kannonkoski|63.015|25.180|18|piispala_discgolf_kannonkoski|Kannonkoski
+Pikkuvitonen|61.814|22.483|6||Kankaanpää
+Pilkanmaa frisbeegolf|60.947|26.588|12||Kouvola
+Pioneeripuisto Disc Golf Park|60.851|26.607|10||Kouvola
+Pirkkala DiscGolfPark|61.456|23.664|18||Pirkkala
+Pirskerin frisbeegolfrata|63.937|23.302|7||Kokkola
+Pirtin kentän frisbeegolfrata|61.127|24.813|18||Hämeenlinna
+Pistohiekka DiscGolfPark|61.559|28.017|18||Puumala
+Pitkäjärvi DiscGolfPark|61.226|22.272|18||Kokemäki
+Pitkäkosken frisbeegolfrata|60.672|27.587|6||Miehikkälä
+Pixnen frisbeegolfrata|62.938|21.587|9||Maalahti
+Pjelax frisbeegolfbana|62.396|21.372|9||Närpiö
+Pohjois-Kurun frisbeegolfrata|62.047|23.442|9||Ylöjärvi
+Pohjoislahden koulun frisbeegolfrata|62.193|24.790|9||Keuruu
+Polvijärven frisbeegolfrata|62.850|29.375|9||Polvijärvi
+Pomarkun frisbeegolfrata|61.685|22.014|18||Pomarkku
+Pornaisten frisbeegolfrata|60.478|25.364|9||Pornainen
+Porttikallio DiscGolfPark|61.092|23.136|19|porttikallio_dgp|Punkalaidun
+Puijo DiscGolf|62.913|27.659|18||Kuopio
+Pukkelon Erä ry|62.834|29.103|8||Outokumpu
+Pukkila frisbeegolf|60.643|25.572|3||Pukkila
+Pukkivuori DiscGolfPark|62.236|23.761|18||Virrat
+Pullapolku|62.131|23.918|10||Ruovesi
+Pullin frisbeegolf|60.321|24.113|9||Lohja
+Puolangan urheilukentän frisbeerata|64.871|27.653|9||Puolanka
+Puolanka DiscGolfPark|64.873|27.671|18||Puolanka
+Puolarin Parantola|60.175|24.705|9||Espoo
+Puolarmaari frisbeegolf|60.177|24.698|20|puolarmaari_frisbeegolf|Espoo
+Pusulan frisbeegolfrata|60.472|23.986|5||Lohja
+Putkilahden Ketterän frisbeegolfrata|61.890|25.723|7||Jyväskylä
+Puumilan frisbeegolfrata|62.203|23.178|6||Kihniö
+Pyhäjärvi DiscGolfPark|63.680|25.993|9||Pyhäjärvi
+Pyhällön frisbeegolfrata|60.752|27.337|9||Hamina
+Pyhämaa DiscGolfPark|60.954|21.367|18||Uusikaupunki
+Pyhäniemen frisbeegolfrata|62.185|23.126|18|pyhaniemen_frisbeegolfrata|Kihniö
+Pyhäntä DiscGolfPark|64.091|26.324|18|pyhanta_discgolfpark|Pyhäntä
+Pyhäranta DiscGolfPark|60.953|21.442|18||Pyhäranta
+Pyhätunturi DiscGolfPark Peak|67.024|27.224|15||Pelkosenniemi
+Pyhätunturi DiscGolfPark Pro|67.019|27.241|18|pyhatunturi-dgp-pro|Pelkosenniemi
+Pylkönmäen frisbeegolfrata|62.670|24.810|9||Saarijärvi
+Pyssymäen frisbeegolfrata|63.888|24.892|18||Nivala
+Päiväkumpu|60.325|25.104|11||Vantaa
+Pälli frisbeegolf|64.843|26.195|9||Muhos
+Päällistönmäen frisbeegolfrata|60.536|22.247|9||Rusko
+Pääskyn DiscGolfPark|61.819|22.693|5||Jämijärvi
+Pöllimehtä frisbeegolf|65.566|28.197|18|pollimehta_frisbeegolf|Taivalkoski
+Raahe DiscGolfPark|64.678|24.492|12||Raahe
+Raanujärven frisbeegolfrata|66.633|24.887|18||Ylitornio
+Rajamaanrannan lähiliikuntapaikka|65.364|27.000|9|rajamaanranta_pudasjarvi|Pudasjärvi
+Rajamäen frisbeegolfrata|60.527|24.752|9||Nurmijärvi
+Rakokivi DG|60.943|25.969|18||Lahti
+Ranta-Koivisto DiscGolfPark|61.462|24.042|9|ranta-koivisto_discgolfpark|Kangasala
+Rantakylä DiscGolfPark|64.808|25.346|18|rantakyla-dgp-liminka|Liminka
+Rantakylän frisbeegolfpuisto|61.678|27.198|9||Mikkeli
+Rantapirtti|62.117|25.159|9||Jämsä
+Rantasalmen frisbeegolfrata|62.064|28.309|18||Rantasalmi
+Rantokankaan frisbeegolfrata|61.997|27.203|18||Mikkeli
+Ranua DiscGolfPark|65.925|26.511|20|ranua_dgp|Ranua
+Ranua MultiGolfPark|65.931|26.502|4||Ranua
+Rapilan puisto|62.181|27.828|6|rapilan-puistorata|Joroinen
+Raudaskylä|64.005|24.747|12||Ylivieska
+Rauma DiscGolfPark|61.152|21.500|18||Rauma
+Rautajärven kylärata|61.411|24.720|9||Pälkäne
+Rautalammin frisbeegolfrata|62.616|26.843|18|rautalammin_frisbeegolfrata|Rautalampi
+Rautavaara DiscGolfPark|63.500|28.297|9||Rautavaara
+Raution frisbeegolfrata|64.071|24.195|9||Kalajoki
+Rautiperän frisbeegolfrata|64.445|24.229|18||Pyhäjoki
+Rautjärvi frisbeegolf|61.300|29.096|8||Rautjärvi
+Ravikangas frisbeegolf|61.111|28.503|18||Lappeenranta
+Reilan frisbeegolfrata|61.033|21.366|3||Pyhäranta
+Rekikoski DiscGolfPark|61.181|22.754|9|rekikoski_discgolfpark|Huittinen
+Rengon frisbeegolfrata|60.890|24.298|12||Hämeenlinna
+Riekonmonttu|60.950|25.873|6||Lahti
+Riemurinteen frisbeegolfrata|62.754|27.557|9|riemurinteen_frisbeegolfrata|Kuopio
+Riha frisbeegolf|60.375|25.008|9||Tuusula
+Riihikoski DiscGolfPark|60.721|22.594|9||Pöytyä
+Ristiinan frisbeegolfrata|61.501|27.269|5||Mikkeli
+Ristijärvi frisbeegolf|64.504|28.211|10||Ristijärvi
+Ristinummi frisbeegolf|63.098|21.726|18|ristinummi_frisbeegolf|Vaasa
+Ristivuori DiscGolfPark|64.347|24.386|18|ristivuori-dgp|Merijärvi
+Riutta DiscGolfPark|60.725|24.699|19|riutta_discgolfpark|Riihimäki
+Rock Valley Premium Disc Golf Resort|60.429|24.204|18||Vihti
+Roution frisbeegolfrata|60.275|24.061|9||Lohja
+Ruhmaanharju DiscGolf|61.053|26.486|18||Kouvola
+Ruissalon frisbeegolfpuisto|60.580|27.147|18||Hamina
+Ruka AM-DiscGolfPark|66.168|29.143|9||Kuusamo
+Ruka DiscGolfPark|66.168|29.144|21|ruka_discgolfpark|Kuusamo
+Ruokkee frisbee|61.897|29.674|9||Kitee
+Ruokolahti DiscGolfPark|61.295|28.823|9||Ruokolahti
+Ruovesi DiscGolfPark|61.982|24.065|18||Ruovesi
+Rusko MultiGolfPark|60.546|22.219|6||Rusko
+Ruutananharjun frisbeegolfrata|62.068|28.282|18||Rantasalmi
+Rymättylän koulun frisbeegolfrata|60.374|21.955|5||Naantali
+Rytikangas DiscGolfPark|63.854|23.456|18||Kokkola
+Räfsö DiscGolfPark|59.987|24.491|9||Kirkkonummi
+Räisälänmäen frisbeegolfrata|63.636|25.052|16||Reisjärvi
+Rääkkylän frisbeegolfrata|62.314|29.627|9||Rääkkylä
+Röyläntuvan frisbeegolfrata|60.284|24.708|9||Espoo
+SFC Rairanta frisbeegolfrata|60.762|21.426|18||Uusikaupunki
+Saamelaisalueen koulutuskeskus|69.068|27.109|6|saamelaisalueen_koulutuskeskus|Inari
+Saari DiscGolfPark|61.692|29.680|9||Parikkala
+Saariselkä DiscGolfPark Iisakkipää Intro|68.425|27.451|6||Inari
+Saariselkä DiscGolfPark Kaunispää Climb|68.425|27.451|18|saariselka_dgp_kaunispaa_climb|Inari
+Sahalahti DiscGolfPark|61.466|24.350|9||Kangasala
+Sahanmäki DiscGolfPark|60.651|24.870|20|sahanmaki_discgolfpark|Hyvinkää
+Sallatunturi frisbeegolf|66.759|28.769|18||Salla
+Salmela DiscGolfPark|64.136|28.398|9|salmela-dgp|Sotkamo
+Salokylän frisbeegolfrata|62.579|29.485|9||Liperi
+Salpakangas DiscGolfPark|60.983|25.515|9||Hollola
+Sammatin frisbeegolfrata|60.332|23.811|18||Lohja
+Sammon frisbeegolfrata|60.975|24.379|4||Hämeenlinna
+Sammonlahden frisbeegolfrata|61.047|28.108|9||Lappeenranta
+Sandösunds DiscGolfPark|60.269|20.392|18||Vårdö
+Santalahti Premium Disc Golf Resort|60.437|26.866|18||Kotka
+Sappee DiscGolfPark|61.386|24.502|21|sappee_discgolfpark|Pälkäne
+Sarkkiranta frisbee|64.921|25.464|12||Kempele
+Sarvijoen frisbeegolfrata|62.823|21.805|9||Kurikka
+Satamanpuisto|62.412|25.962|4||Laukaa
+Saunaranta frisbeegolf|64.854|25.464|6||Liminka
+Sauvon frisbeegolfrata|60.348|22.692|5||Sauvo
+Savela DiscGolfPark|62.967|26.714|18||Tervo
+Savelanpuisto|60.238|24.995|||Helsinki
+Saviselkä DiscGolfPark|64.020|26.051|9||Kärsämäki
+Savitaipaleen frisbeegolfrata|61.194|27.699|12||Savitaipale
+Savitsi DiscGolfPark|61.330|22.174|18||Harjavalta
+Savivuori DiscGolfPark|63.083|25.838|18|savivuori_dgp|Viitasaari
+Savonranta|62.181|29.199|18||Savonlinna
+Scandic Aulanko|61.022|24.443|9||Hämeenlinna
+Seglinge DiscGolfPark|60.202|20.702|9||Kumlinge
+Sellupuiston frisbeegolfrata|61.517|23.686|9||Tampere
+Selänpään Jäykät frisbeegolfrata|61.056|26.707|10||Kouvola
+Seppälänkankaan frisbeegolfrata|62.290|25.794|18||Jyväskylä
+Sepänkylän frisbeegolfrata|63.116|21.685||sepankylan_frisbeegolfrata_mustasaari|Mustasaari
+Sibbe Disc Golf|60.288|25.318|18||Sipoo
+Sieppijärven frisbeegolfrata|67.154|23.973|9||Kolari
+Sieravuori DiscGolfPark|60.990|22.234|18|sieravuori_dgp|Eura
+Sievin frisbeegolfrata|63.899|24.525|18||Sievi
+Siikaisten frisbeegolfrata|61.888|21.839|22|siikaisten_frisbeegolfrata|Siikainen
+Siltamäen frisbeegolfrata|60.273|24.983|18|siltamaen_frisbeegolfrata|Helsinki
+Simolan frisbeegolfrata|60.909|28.137|7||Lappeenranta
+Simon frisbeegolfrata|65.695|25.125|9|simon_frisbeegolfrata|Simo
+Simonmetsä|60.306|25.033|||Vantaa
+Simpeleen frisbeegolfrata|61.435|29.352|20||Rautjärvi
+Siuntion frisbeegolfrata|60.136|24.218|9|siuntion_frisbeegolfrata|Siuntio
+Skag DiscGolfPark|60.282|19.602|18||Eckerö
+Skogby|59.930|23.323|18||Raasepori
+Soinin frisbeegolfrata|62.882|24.228|18||Soini
+Soinin yhtenäiskoulun frisbeegolfrata|62.870|24.205|9||Soini
+Solf frisbeegolf|62.997|21.632|10||Mustasaari
+Soltuna DiscGolfPark|60.386|19.845|18||Geta
+Somerniemi DiscGolfPark|60.575|23.746|18||Somero
+Somero DiscGolfPark|60.634|23.489|18||Somero
+Sonkajärven frisbeegolf|63.672|27.534|9||Sonkajärvi
+Sorilan koulun frisbeegolfrata|61.556|23.929|8||Tampere
+Sorkin frisbeegolfrata|61.031|28.156|15||Lappeenranta
+Sorsakoski DiscGolfPark|62.443|27.659|10||Leppävirta
+Sorvakon frisbeegolfrata|60.793|21.406|18||Uusikaupunki
+Sotkan frisbeegolfrata|62.413|22.231|18||Kauhajoki
+Sotkuman frisbeegolfrata|62.741|29.445|9||Polvijärvi
+Sottunga DiscGolfPark|60.110|20.683|18||Sottunga
+Spa Hotel Runni frisbeegolf|63.589|26.854|9||Iisalmi
+Sport Resort Ylläs|67.551|24.257|18|sport_resort_yllas|Kolari
+Stallhagen DiscGolfPark|60.240|19.965|9||Finström
+Sukevan frisbeegolfrata|63.865|27.414|9||Sonkajärvi
+Sulkavan frisbeegolfrata|61.784|28.369|18||Sulkava
+Sumiaisten Kukkokallion frisbeegolfrata|62.658|26.044|11||Äänekoski
+Suodenniemen frisbeegolfrata|61.556|22.807|18||Sastamala
+Suomela DiscGolfPark|63.986|25.757|18||Kärsämäki
+Suomenniemen frisbeegolfpuisto|61.331|27.434|18||Mikkeli
+Suomusjärvi DiscGolfPark|60.379|23.600|18||Salo
+Suonenjoki DiscGolfPark|62.626|27.102|23|suonenjoki-dgp|Suonenjoki
+Suopelto DiscGolfPark|60.487|22.056|18||Naantali
+Suurlammen frisbeegolf|61.136|28.090|10||Taipalsaari
+Suvituuli DiscGolfPark|60.390|22.223|9|suvituuli_dgp|Turku
+Svanen frisbeegolf|63.705|22.728|18||Pietarsaari
+Svinö DiscGolfPark|60.087|20.270|9||Lumparland
+Syrjänharjun frisbeegolfrata|61.353|24.245|12||Pälkäne
+Syväjärvi frisbeegolf|67.301|25.908|18||Sodankylä
+Syöte DiscGolfPark|65.635|27.607|18|syote_discgolfpark|Pudasjärvi
+Säkylän frisbeegolfrata|61.039|22.435|18||Säkylä
+Säläisjärvi|62.665|21.985|23||Kurikka
+Särkkäinportti|64.251|23.866|18||Kalajoki
+Söderkullan Kartanon frisbeegolfrata|60.301|25.308|6||Sipoo
+Söderkullan frisbeegolfrata|60.299|25.338|12|soderkullan_frisbeegolfrata|Sipoo
+Taalintehdas DiscGolfPark|60.025|22.501|18||Kemiönsaari
+Taavinkylä School DiscGolfPark|60.196|24.753|3||Espoo
+Tahko DiscGolfPark|63.291|28.047|9||Kuopio
+Tahkovuori DiscGolfPark|63.296|28.013|18||Kuopio
+Taivaanpankon frisbeegolfrata|63.235|29.210|18||Juuka
+Taivassalon frisbeegolfkeskus|60.558|21.617|18|taivassalo-discgolfpark|Taivassalo
+Talin frisbeegolfpuisto|60.213|24.847|13|talin_frisbeegolfpuisto|Helsinki
+Talin puttirata|60.213|24.848|6||Helsinki
+Talman frisbeegolfrata|60.399|25.173|18||Sipoo
+Talsoila DiscGolfPark|60.817|23.612|9|talsoila_dgp|Forssa
+Tammela DiscGolfPark|60.812|23.762|18|tammela_discgolfpark|Tammela
+Tampereen frisbeegolfkeskus|61.504|23.863|27||Tampere
+Tanhuvaaran frisbeegolfrata - 18 väylää|61.807|29.071|18|tanhuvaaran-frisbeegolfrata-18vaylaa|Savonlinna
+Tanhuvaaran frisbeegolfrata - 9 väylää|61.808|29.076|9||Savonlinna
+Tarvasjoki DiscGolfPark|60.580|22.756|9||Lieto
+Tavastilan frisbeegolf|60.627|21.931|8||Mynämäki
+Teikarinmäen frisbeegolfpuisto|60.637|25.609|12||Pukkila
+Teisko Disc Golf Forest|61.691|23.829|21||Tampere
+Temmes DiscGolfPark|64.655|25.636|12|temmes-dgp|Tyrnävä
+Terjärv DiscGolfPark|63.545|23.529|9|tervjarv-discgolfpark|Kruunupyy
+Tervakoski frisbeegolf|60.810|24.621|19||Janakkala
+Tervalammen frisbeegolfrata|64.408|27.818|18|tervalammen_frisbeegolfrata|Paltamo
+Tervas frisbeegolf|65.553|28.164|18||Taivalkoski
+Tervaslahden frisbeegolfrata|61.847|28.952|6|tervaslahden_frisbeegolfrata|Savonlinna
+Tervola DiscGolfPark|66.081|24.814|9||Tervola
+Tiistenjoen frisbeegolfrata|62.907|23.245|6||Lapua
+Tikkakosken frisbeegolfrata|62.392|25.624|10||Jyväskylä
+Tikkalan frisbeegolfrata|62.346|30.110|9||Tohmajärvi
+Tikkasen DiscGolfPark|65.306|25.408|9||Ii
+Tirvan frisbeegolfrata|60.944|27.048|11||Kouvola
+Toejoki frisbeegolf|61.497|21.821|8||Pori
+Tohmajärven frisbeegolfrata|62.221|30.332|18||Tohmajärvi
+Toholammin frisbeegolfrata|63.765|24.247|18|toholammin_frisbeegolfrata|Toholampi
+Toivakka frisbeegolf|62.093|26.086|18||Toivakka
+Toivonlinnan frisbeegolfrata|60.385|22.530|18||Kaarina
+Toramon frisbeegolfrata|66.475|25.848|20|toramon_frisbeegolfrata|Rovaniemi
+Tornio DiscGolfPark|65.853|24.142|9|tornio_discgolfpark|Tornio
+Tuomarniemen frisbeegolfrata|62.544|24.137|18||Ähtäri
+Tupurin frisbeegolfrata|60.386|23.183|18||Salo
+Tutkatalo DiscGolfPark|61.389|23.794|9|tutkatalo_dgp|Lempäälä
+Tuunaansaaren frisbeegolfrata|61.800|29.291|8|tuunaansaaren_frisbeegolfrata|Savonlinna
+Tuupovaaran frisbeegolfrata|62.481|30.616|9||Joensuu
+Tuusniemen frisbeegolfrata|62.818|28.478|9||Tuusniemi
+Tykköön kylätalon frisbeegolfrata|61.859|22.677|3||Jämijärvi
+Tyngän frisbeegolfrata|64.199|24.070|9||Kalajoki
+Tyrnävän Murto koulun frisbeegolfrata|64.843|25.670|6||Tyrnävä
+Törnävän frisbeegolfrata|62.762|22.833|11|tornavan_frisbeegolfrata|Seinäjoki
+Uhomäki frisbeegolf|62.312|27.111|10||Pieksämäki
+Uilon frisbeegolfrata|62.721|29.935|9||Kontiolahti
+Uimaharjun frisbeegolfrata|62.920|30.276|9||Joensuu
+Ukkohalla DiscGolfPark|64.740|28.246|18|ukkohalla_discgolfpark|Hyrynsalmi
+Ullavan frisbeegolfrata|63.609|24.023|9||Kokkola
+Ulvilan frisbeegolfrata|61.432|21.888|9|ulvilan_frisbeegolfrata|Ulvila
+Ummeljoen koulun frisbeegolfrata|60.766|26.760|9||Kouvola
+Unajan frisbeegolfrata|61.071|21.503|9||Rauma
+Uotilan frisbeegolfrata|61.128|21.593|18|uotilan_frisbeegolfrata|Rauma
+Urheilukeskus, Asikkala|61.178|25.524|8|urheilukeskus_asikkala|Asikkala
+Urheilumaan frisbeegolfrata|64.810|24.768|9||Siikajoki
+Urheilupuisto|60.442|22.261|9|urheilupuisto_turku|Turku
+Urheilupuiston frisbeegolfrata|60.873|26.709|9|urheilupuiston_frisbeegolfrata_kouvola|Kouvola
+Utajärven frisbeegolfrata|64.763|26.424|18|utajarven_frisbeegolfrata|Utajärvi
+Utran frisbeegolfrata|62.621|29.850|18||Joensuu
+Utsjoki DiscGolfPark|69.886|27.024|18||Utsjoki
+Uusikaarlepyy DiscGolfPark|63.521|22.514|9||Uusikaarlepyy
+Vaala DiscGolfPark|64.567|26.877|20||Vaala
+Vaalajärven frisbeegolfrata|67.414|26.240|9||Sodankylä
+Vaalan Tek-rata|64.561|26.833|6||Vaala
+Vaaljoen frisbeegolfrata|60.922|22.054|9||Eura
+Vaaranmaan frisbeegolfrata|64.763|25.569|9||Liminka
+Vahdon frisbeegolfrata|60.621|22.309|18||Rusko
+Valkeakoski DiscGolfPark|61.288|24.029|9|valkeakoski_discgolfpark|Valkeakoski
+Valkealampi DiscGolfPark|62.775|23.863|18||Alajärvi
+Valkeisjärven leirintäalue|63.434|24.892|10||Lestijärvi
+Valkjärven kylän frisbeegolf|60.421|24.712|9||Nurmijärvi
+Valoranta DiscGolfPark|64.266|24.831|9|valoranta_dgp|Oulainen
+Valpperin frisbeegolfrata|60.666|22.268|18||Nousiainen
+Valtimo DiscGolfPark|63.684|28.811|9||Nurmes
+Vampulan frisbeegolfrata - punainen|60.990|22.611|10|vampulan_frisbeegolfrata_punainen|Säkylä
+Vampulan frisbeegolfrata - sininen|60.990|22.611|18|vampulan_frisbeegolfrata_sininen|Säkylä
+Vanhan Kaivoksen frisbeegolfrata|62.732|29.005|18|vanhan_kaivoksen_frisbeegolfrata|Outokumpu
+Vapaa-ajankeskus Parra|62.427|21.829|18|vapaa-ajankeskus_parra|Teuva
+Varejoen frisbeegolfrata|66.130|24.716|9||Tervola
+Vargberget frisbeegolf|62.505|21.471|18||Närpiö
+Varistonniityn frisbeegolfrata|60.274|24.822|18||Vantaa
+Varpaisjärvi DiscGolfPark|63.346|27.781|9||Lapinlahti
+Varparannan kartanon frisbeegolfrata|62.001|28.759|10||Savonlinna
+Vartiolan frisbeegolfrata|61.112|23.116|8|vartiolan_frisbeegolfrata|Punkalaidun
+Vastilan frisbeegolfpuisto|60.619|26.652|9||Pyhtää
+Vattuvuori DiscGolfPark|62.331|27.847|18||Varkaus
+Vatulan frisbeegolfrata|61.727|22.936|9||Ikaalinen
+Vehmaa DiscGolfPark|60.687|21.661|18|vehmaa_discgolfpark|Vehmaa
+Vehmersalmen frisbeegolfrata|62.762|28.029|9||Kuopio
+Veikkolan frisbeegolfrata|60.268|24.434|18|veikkolan_frisbeegolfrata|Kirkkonummi
+Venetpalon hiihtomajan frisbeegolfrata|63.899|25.823|9||Kärsämäki
+Venetsia DiscGolfPark|60.941|25.649|9||Lahti
+Vepsän frisbeegolfrata|60.374|22.077|9||Naantali
+Vesalan Monttu|62.252|25.507|18|frisbeegolf_jyvaskyla_vesalan_monttu_|Jyväskylä
+Vesalan frisbeegolfrata|65.033|26.055|6||Oulu
+Vesaniemi FBG|62.327|23.658|18||Virrat
+Vesanka DiscGolfPark|62.269|25.572|9||Jyväskylä
+Vesanto DiscGolfPark|62.935|26.404|9||Vesanto
+Vesilahti DiscGolfPark|61.262|23.674|9||Vesilahti
+Vesileppis DiscGolfPark|62.487|27.779|13|vesileppis_discgolfpark|Leppävirta
+Vesterkalmare DiscGolfPark|60.117|19.966|18||Jomala
+Vetelin frisbeegolfrata|63.477|23.809|18||Veteli
+Veto DiscGolfPark|61.321|21.721|18||Eurajoki
+Vieremä DiscGolfPark|63.749|27.002|9|vierema_dgp|Vieremä
+Vierevänniemi frisbeegolf|62.764|29.829|9||Kontiolahti
+Vierumäen urheiluopiston frisbeegolfrata|61.109|26.006|7|vierumaen_urheiluopiston_frisbeegolfrata|Heinola
+Vierumäki Disc Golf|61.107|25.929|12||Heinola
+Vihannin frisbeegolfrata|64.476|25.042|9||Raahe
+Viherlandia DG|62.236|25.811|18||Jyväskylä
+Vihiluodon frisbeegolfrata|64.948|25.440|9||Kempele
+Vihiojan frisbeepuisto|61.476|23.798|9|vihiojan_frisbeepuisto|Tampere
+Viholan frisbeepuisto|61.466|23.530|5||Nokia
+Vihtavuoren frisbeepuisto|62.371|25.895|18||Laukaa
+Vihtijärvi frisbeegolf|60.524|24.548|9||Vihti
+Viidentienristeys|61.814|22.484|18||Kankaanpää
+Viileke frisbee|63.411|28.111|4||Rautavaara
+Viirilän frisbeegolfrata|60.321|25.143|4||Sipoo
+Viksbergin frisbeegolfrata|60.804|23.630|6||Forssa
+Vilppulan Satama|62.016|24.492|4||Mänttä-Vilppula
+Vimpelin frisbeegolfrata|63.142|23.851|21||Vimpeli
+Vimpelinvaara DiscGolfPark|64.211|27.717|18|vimpelinvaara_discgolfpark|Kajaani
+Virojoen frisbeegolfrata|60.578|27.708|18||Virolahti
+Virpiniemi DiscGolfPark|65.136|25.260|18|virpiniemi_dgp|Oulu
+Virtasalmen frisbeegolf|62.130|27.472|9||Pieksämäki
+Virttaan Montun frisbeegolf|60.944|22.669|6||Loimaa
+Virvik frisbeegolf|60.344|25.910|18||Porvoo
+Vitapolis|62.158|25.764|9||Muurame
+Vuoksenniskan frisbeekeskus|61.230|28.837|36||Imatra
+Vuosaaren frisbeegolfrata|60.214|25.156|9||Helsinki
+Vuostimon frisbeegolfrata|66.972|27.515|9||Kemijärvi
+Vuotso discgolf|68.101|27.118|9||Sodankylä
+Vähämäen frisbeegolfrata|63.980|25.317|9||Haapavesi
+Välijoki DiscGolfPark|63.272|23.627|20||Lappajärvi
+Välikylän koulun frisbeegolfrata|63.951|24.756|4||Nivala
+Vänö frisbeegolf|59.872|22.195|8||Kemiönsaari
+Värtsilän frisbeegolfrata|62.216|30.588|9||Tohmajärvi
+Västanfjärd DiscGolfPark|60.051|22.659|18||Kemiönsaari
+Västerby|59.990|23.408|18||Raasepori
+Västilän Voima - frisbeegolf|61.653|24.727|10||Orivesi
+Vätin frisbeegolfrata|60.465|22.263|6||Turku
+Vörå DiscGolfPark|63.136|22.263|18||Vöyri
+Wuolteen kartano|61.204|24.529|9|wuolteen_kartano|Hämeenlinna
+Yhdeksän Peikon Reitti|65.574|28.219|9||Taivalkoski
+Ykslammi DiscGolfPark|60.806|24.748|18|ykslammi_dgp|Hausjärvi
+Yli-Ii frisbeegolf|65.369|25.815|9||Oulu
+Ylipään frisbeegolfrata|62.974|22.379|18|ylipaan_frisbeegolfrata|Isokyrö
+Yliskulman frisbeegolfrata|60.533|22.615|20||Lieto
+Ylitornio DiscGolfPark|66.318|23.691|9||Ylitornio
+Ylämyllyn koulun frisbeegolfrata|62.631|29.547|9||Liperi
+Yläneen frisbeegolfpuisto|60.879|22.417|20||Pöytyä
+Ypäjä DiscGolfPark|60.806|23.284|9||Ypäjä
+Äijänpelto frisbeegolf|60.242|24.795|18||Espoo
+Äkäslompolo DiscGolfPark|67.598|24.151|18|akaslompolo_dgp|Kolari
+Äänekosken Laajalahden talvirata|62.602|25.706|10||Äänekoski
+Äänekosken frisbeegolfkeskus|62.555|25.864|18||Äänekoski
+Äänekosken liikuntapuiston koulurata|62.615|25.712|9||Äänekoski
+Örö frisbeegolf|59.814|22.321|9||Kemiönsaari
+Österhankmo frisbeegolf|63.240|21.936|9||Mustasaari
+Heinola DiscGolfPark World|61.212|26.052|5 rataa|kippis-pro-discgolfpark|Heinola
+Vuorelan frisbeegolfkentät|62.973|27.697|2 rataa|vuorelan-frisbeegolfkentta|Siilinjärvi
+Mustikkavuoren Frisbeegolfpuisto|62.546|24.043|3 rataa|mustikkavuoren-perherata|Ähtäri
+Pikkarala frisbeegolf|64.907|25.752|5 rataa|pikkarala-sininen-rata|Oulu
+Porvoo Borgå Frisbeegolf|60.356|25.598|3 rataa||Porvoo
+Tarinalaakso Disc Golf|63.072|27.621|2 rataa|tarinalaakso-old-course|Siilinjärvi</script>
+<script type="text/plain" id="d-golf">[["Aavasaksa Golf",66.314,23.683,"Ylitornio","www.aavasaksagolf.fi","Ylitornio"],["Alastaron Golf",60.985,22.642,"Virttaa","www.alastarogolf.fi","Loimaa"],["Anola Golf Club",62.331,27.097,"Pieksämäki","www.anolagolf.fi","Pieksämäki"],["Archipelagia Golf Club",60.311,22.265,"Parainen","www.argc.fi","Parainen"],["Aulangon Golfklubi",61.036,24.461,"Hämeenlinna","www.aulankogolf.fi","Hämeenlinna"],["Aura Golf",60.427,22.121,"Turku","www.auragolf.fi","Turku"],["Aurinko Golf",60.499,22.068,"Naantali","www.aurinkogolf.fi","Naantali"],["Bjärkas Golf & Country Club",60.075,22.638,"Östanå","www.bjarkasgolf.com/fi","Kemiönsaari"],["Botnia Golf",62.36,22.114,"Päntäne","www.botniagolf.fi","Kauhajoki"],["Eckerö Golf/Kyrkoby GK",60.21,19.61,"Eckerö","www.eckerogolf.ax","Eckerö"],["Eerikkala Golf",62.945,26.763,"Tervo","www.eerikkalagolf.fi","Tervo"],["Eke Golf ry",59.961,23.49,"Tammisaari","www.ekegolf.fi","Raasepori"],["Espoo Ringside Golf",60.277,24.747,"Espoo","www.ringsidegolf.fi","Espoo"],["Espoon Golfseura",60.203,24.598,"Espoo","www.espoogolf.fi","Espoo"],["Golf Pirkkala",61.439,23.657,"Pirkkala","www.golfpirkkala.fi","Pirkkala"],["Golf Talma",60.422,25.171,"Talma","www.golftalma.fi","Sipoo"],["Golf-Porrassalmi",61.649,27.282,"Mikkeli","www.annilangolfkeskus.fi","Mikkeli"],["Golf-Virrat",62.213,23.833,"Virrat","www.golfvirrat.fi","Virrat"],["Gumböle Golf",60.222,24.62,"Espoo","www.espoogolf.fi","Espoo"],["HIFK Golf",60.256,24.934,"Helsinki","www.hifkgolf.fi","Helsinki"],["Hangon Golf",59.847,23.074,"Hanko","www.hangolf.fi","Hanko"],["Harjattula Golf & Country Club",60.37,22.293,"Turku","www.harjattulagolf.fi","Turku"],["Hartolan Golfklubi",61.573,26.036,"Hartola","www.hartolagolf.com","Hartola"],["Hattula Golf",61.025,24.327,"Parolannummi","www.hattulagolf.fi","Hattula"],["Helsingin Golf",60.179,25.056,"Helsinki","www.laajasalongolf.fi","Helsinki"],["Helsingin Golfklubi",60.212,24.86,"Helsinki","www.helsingingolfklubi.fi","Helsinki"],["Hiekkaharju Golf",60.306,25.053,"Vantaa","www.hieg.fi","Vantaa"],["Hiisi-Golf",61.299,23.778,"Lempäälä","www.hiisi-golf.fi","Lempäälä"],["Hill Side Golf Club",60.429,24.204,"Jokikunta","hillside.fi","Vihti"],["Himos-Patalahti Golf",61.88,25.299,"Jämsä","www.himosgolf.fi","Jämsä"],["Hirsala Golf",60.121,24.532,"Jorvas","www.hirsalagolf.fi","Kirkkonummi"],["Hirvihaara Golf Mäntsälä",60.619,25.247,"Hirvihaara","www.hirvihaarangolf.fi","Mäntsälä"],["Holiday Club Golf",61.2,28.724,"Rauha","holidayclubresorts.com","Imatra"],["Hyvinkään Golf",60.657,24.817,"Hyvinkää","www.hyvigolf.fi","Hyvinkää"],["Härmä Golf & Academy",63.139,22.827,"Ylihärmä","www.harmagolf.fi","Kauhava"],["Iitin Golfseura",60.925,26.388,"Kausala","www.iittigolf.com","Iitti"],["Imatran Golf",61.227,28.856,"Imatra","www.imatrangolf.fi","Imatra"],["Jakobstads Golf - Pietarsaaren Golf",63.677,22.786,"Pietarsaari","www.jpggolf.fi","Pietarsaari"],["Jyväs-Golf",62.216,25.734,"Jyväskylä","www.jyvasgolf.fi","Jyväskylä"],["Järviseudun Golfseura",63.252,23.636,"Lappajärvi","www.jgs.fi","Lappajärvi"],["Kaakon Golf",60.599,27.668,"Virolahti","www.kaakongolf.fi","Virolahti"],["Kajaanin Golf",64.21,27.664,"Kajaani","www.kajaaningolf.fi","Kajaani"],["Kalajokilaakson Golf",64.228,23.79,"Kalajoki","www.kalajokigolf.fi","Kalajoki"],["Kanavagolf Vääksy",61.16,25.574,"Vääksy","www.kanavagolf.com","Asikkala"],["Kankaisten Golf",60.549,22.117,"Masku","www.kgm.fi","Masku"],["Karelia Golf",62.748,29.814,"Kontioniemi","www.kareliagolf.fi","Kontiolahti"],["Kartanogolf",62.175,27.881,"Joroinen","www.kartanogolf.fi","Joroinen"],["Katinkulta Golf",64.149,28.237,"Vuokatti","www.katinkultagolf.fi","Sotkamo"],["Keimola Golf",60.321,24.805,"Vantaa","www.keimolagolf.com","Vantaa"],["Kemin Golf Klubi",65.746,24.591,"Kemi","www.kemingolf.fi","Kemi"],["Kerigolf",61.884,29.169,"Savonlinna","www.kerigolf.fi","Savonlinna"],["Kokkolan Golf",63.82,23.089,"Kokkola","www.kokkolangolf.fi","Kokkola"],["Koski-Golf",60.907,26.624,"Kuusankoski","www.koskigolf.fi","Kouvola"],["Koto Golf",60.449,25.386,"Laukkoski","www.kotogolf.fi","Pornainen"],["Kullo Golf Club",60.332,25.5,"Kulloonkylä","www.kullogolf.fi","Porvoo"],["Kultaranta Golf Club Naantali",60.455,21.955,"Naantali","www.kultarantaresort.fi","Naantali"],["Kuortane Golf",62.761,23.518,"Kuortane","www.kuortanegolf.fi","Kuortane"],["Kurk Golf",60.201,24.339,"Evitskog","www.kurkgolf.fi","Kirkkonummi"],["Kuusamo Golf",66,29.163,"Kuusamo","www.kuusamogolf.fi","Kuusamo"],["Kymen Golf",60.439,26.864,"Kotka","www.kymengolf.fi","Kotka"],["Kytäjä Golf",60.608,24.62,"Hyvinkää","www.kytajagolf.fi","Hyvinkää"],["KäkiGolf",61.368,24.738,"Rautajärvi, Pälkäne","www.kakigolf.fi","Pälkäne"],["Lahden Golf",61.027,25.725,"Lahti","www.lahdengolf.fi","Lahti"],["Lakeside Golf Vammala",61.422,23,"Sastamala","www.lakesidegolf.fi","Sastamala"],["Lampila Golf",61.024,26.589,"Jaala","www.lampilagolf.fi","Kouvola"],["Laukaan Peurunkagolf",62.434,25.869,"Laukaa","www.lpg.fi","Laukaa"],["Lepaa Golf",61.114,24.344,"Lepaa","www.lepaagolf.fi","Hattula"],["Leppävirran Golfseura",62.532,27.787,"Leppävirta","www.leppavirrangolf.fi","Leppävirta"],["Levi Golf",67.799,24.874,"Sirkka","www.levigolf.fi","Kittilä"],["Linna Golf",60.984,24.554,"Harviala","www.linnagolf.fi","Hämeenlinna"],["Loimijoki Golf",60.814,23.235,"Ypäjä","www.loimijokigolf.fi","Ypäjä"],["Löfkulla Golf",60.213,24.662,"Espoo","www.lofkullagolf.fi","Espoo"],["Master Golf Club",60.262,24.684,"Espoo","www.mastergolf.fi","Espoo"],["Meri-Lapin Golfklubi",65.858,24.13,"Tornio","www.torniogolf.fi","Tornio"],["Meri-Teijo Golf",60.239,22.939,"Teijo","www.meriteijogolf.com","Salo"],["Messilän Golf",61.008,25.552,"Messilä","www.messilagolf.fi","Hollola"],["Mikkelin Golf",61.688,27.207,"Mikkeli","www.mikkelingolf.fi","Mikkeli"],["Muuramen Golfseura",62.161,25.641,"Muurame","www.muuramegolf.fi","Muurame"],["Nakkila Golf",61.412,22.053,"Nakkila","www.nakkilagolf.fi","Nakkila"],["Nevas Golf",60.291,25.42,"Sipoo","www.nevasgolf.fi","Sipoo"],["Nivalan Seudun Golf",63.908,25.025,"Nivala","www.nivalanseudungolf.fi","Nivala"],["Nokia River Golf",61.455,23.399,"Nokia","www.nrg.fi","Nokia"],["Nordcenter Golf & Country Club",60.087,23.566,"Åminnefors","www.nordcenter.fi","Raasepori"],["Nurmijärven Golfklubi",60.494,24.578,"Röykkä","www.nurmijarvigolf.fi","Nurmijärvi"],["Oulun Golfkerho",64.981,25.701,"Oulu","www.oulugolf.fi","Oulu"],["Outokummun Golfseura",62.721,28.976,"Outokumpu","www.ogs.fi","Outokumpu"],["Paltamon Golf",64.398,27.858,"Paltamo","www.paltamogolf.fi","Paltamo"],["Peuramaa Golf Hjortlandet",60.101,24.461,"Kirkkonummi","www.peuramaagolf.fi","Kirkkonummi"],["Pickala Golf Club",60.074,24.283,"Siuntio","pickalagolf.fi","Siuntio"],["Pielis-Golf",63.533,29.199,"Nurmes","www.pielisgolf.fi","Nurmes"],["Pirkanmaan Golf",61.483,23.839,"Tampere","www.golfkeskusmessukyla.fi","Tampere"],["Pitkäjärvi Golf Club",61.282,22.327,"Kokemäki","","Kokemäki"],["Poltinkoski Golf",61.902,23.047,"Riitiala","www.pkg.fi","Ikaalinen"],["Porin Golfkerho",61.524,21.742,"Pori","www.kalafornia.com","Pori"],["Porvoo Golf - Borgå Golf",60.421,25.698,"Porvoo","www.porvoogolf.fi","Porvoo"],["PuulaGolf",62.003,26.686,"Kangasniemi","www.puulagolf.fi","Kangasniemi"],["Raahentienoon Golf",64.813,24.736,"Siikajoki","www.rtg.fi","Siikajoki"],["Rantasalmi Golf",62.044,28.411,"Rantasalmi","www.rantasalmigolf.fi","Rantasalmi"],["Rauma Golf",61.138,21.558,"Rauma","www.raumagolf.fi","Rauma"],["Remson Golf Club",63.623,22.748,"Pännäinen","www.remsongolf.fi","Pedersören kunta"],["Revontuli Golf",62.33,26.521,"Hankasalmi","www.revontuli.fi","Hankasalmi"],["Rock Golf Club",60.078,24.278,"Siuntio","rockgolf.fi","Siuntio"],["Ruuhikoski Golf",62.794,22.983,"Seinäjoki","ruuhikoskigolf.fi","Seinäjoki"],["Ruukkigolf",60.113,23.477,"Pohjankuru","www.ruukkigolf.fi","Raasepori"],["Salo Golf",60.378,23.142,"Salo","www.salogolf.fi","Salo"],["Santa Claus Golf Club",66.506,25.809,"Rovaniemi","www.santaclausgolfclub.fi","Rovaniemi"],["Sarfvik Golfklubi",60.146,24.587,"Sarvvik","www.golfsarfvik.fi","Kirkkonummi"],["Sea Golf Rönnäs",60.372,26.04,"Isnäs","www.seagolf.fi","Loviisa"],["Smart Golf Turku",60.421,22.225,"Turku","www.hirvensalongolf.fi","Turku"],["St. Lake Golf Club",63.639,26.04,"Pyhäsalmi","www.lakegolf.fi","Pyhäjärvi"],["St. Laurence Golf",60.23,24.061,"Lohja","www.stlg.fi","Lohja"],["Suur-Helsingin Golf",60.357,24.652,"Espoo","www.shg.fi","Espoo"],["Tahko Golf",63.295,28.044,"Tahkovuori","www.tahkogolf.fi","Kuopio"],["Tammer-Golf",61.506,23.828,"Tampere","www.tammer-golf.fi","Tampere"],["Tapiola Golf",60.199,24.786,"Espoo","www.tapiolagolf.fi","Espoo"],["Tarinagolf",63.061,27.653,"Siilinjärvi","www.tarinagolf.fi","Siilinjärvi"],["Tawast Golf",60.998,24.526,"Hämeenlinna","www.tawastgolf.fi","Hämeenlinna"],["Tuusulan Golfklubi",60.415,25.049,"Tuusula","www.tgk.fi","Tuusula"],["Uudenkaupungin Golfklubi",60.808,21.403,"Uusikaupunki","www.ugk.fi","Uusikaupunki"],["Vaasan Golf",63.086,21.74,"Vaasa","www.vaasangolf.fi","Vaasa"],["Vierumäen Golfseura",61.114,26.008,"Vierumäki","www.vierumakigolf.fi","Heinola"],["Vihti Golf Club",60.38,24.362,"Ojakkala","www.vihtigolf.fi","Vihti"],["Viipurin Golf",61.103,28.247,"Lappeenranta","www.viipuringolf.fi","Lappeenranta"],["Virpiniemi Golf Club",65.132,25.248,"Kiviniemi","www.virpiniemigolf.fi","Oulu"],["Virvik Golf",60.35,25.902,"Porvoo","www.virvikgolf.fi","Porvoo"],["Vola-Golf",61.435,26.589,"Koirakivi","vola.fi","Mäntyharju"],["Vuosaari Golf Helsinki",60.208,25.174,"Helsinki","www.vuosaarigolf.fi","Helsinki"],["Vörå Golf - Vöyrin Golf",63.137,22.21,"Vörå","www.voragolf.fi","Vöyri"],["Wiurila Golf & Country Club",60.377,23.059,"Halikko","www.wgcc.fi","Salo"],["Ylä-Savon Golfseura",63.534,27.276,"Iisalmi","www.ysg.fi","Iisalmi"],["Yyteri Golf",61.584,21.502,"Pori","www.yyterigolf.fi","Pori"],["Ähtärin Golf",62.531,24.205,"Ähtäri","www.ahtaringolf.fi","Ähtäri"],["Ålands Golfklubb",60.223,20.073,"Kastelholm","www.agk.ax","Sund"]]</script>
+<script type="text/plain" id="d-fi">24.15,65.81 24.05,65.99 24.00,66.06 23.91,66.15 23.75,66.19 23.70,66.25 23.69,66.30 23.67,66.38 23.68,66.44 23.70,66.48 23.77,66.51 23.87,66.58 23.88,66.63 23.90,66.71 23.94,66.78 23.99,66.81 23.94,66.88 23.87,66.93 23.76,67.00 23.68,67.07 23.64,67.13 23.62,67.18 23.63,67.23 23.66,67.27 23.76,67.31 23.73,67.42 23.66,67.44 23.54,67.45 23.47,67.45 23.45,67.48 23.47,67.52 23.50,67.56 23.54,67.59 23.50,67.70 23.49,67.80 23.50,67.87 23.63,67.93 23.47,68.02 23.36,68.09 23.32,68.13 23.18,68.14 23.10,68.26 22.97,68.32 22.85,68.37 22.78,68.39 22.36,68.46 22.20,68.48 22.00,68.52 21.85,68.57 21.72,68.61 21.62,68.65 21.47,68.69 21.42,68.72 21.26,68.79 21.18,68.83 20.92,68.91 20.91,68.94 20.90,68.98 20.62,69.04 20.68,69.07 20.89,69.07 21.07,69.04 21.13,69.08 21.05,69.19 21.14,69.25 21.27,69.27 21.46,69.28 21.59,69.27 21.82,69.15 21.99,69.04 22.08,68.99 22.30,68.86 22.38,68.78 22.41,68.72 22.50,68.72 22.81,68.70 23.07,68.68 23.14,68.64 23.32,68.65 23.46,68.68 23.71,68.71 23.77,68.76 23.86,68.81 24.00,68.80 24.15,68.76 24.33,68.71 24.49,68.69 24.70,68.65 24.80,68.61 24.94,68.59 25.09,68.64 25.17,68.77 25.25,68.82 25.36,68.86 25.48,68.88 25.58,68.89 25.65,68.92 25.75,68.99 25.77,69.08 25.75,69.23 25.77,69.28 25.85,69.37 25.96,69.59 26.01,69.65 26.07,69.69 26.16,69.72 26.31,69.78 26.53,69.91 26.58,69.93 26.74,69.93 26.93,69.93 27.11,69.90 27.21,69.92 27.35,69.96 27.59,70.04 27.75,70.06 27.89,70.06 28.05,69.97 28.27,69.87 28.41,69.82 28.80,69.73 29.14,69.67 29.33,69.47 29.24,69.39 29.19,69.37 29.03,69.29 28.85,69.18 28.83,69.12 28.89,69.06 28.96,69.02 28.90,69.01 28.69,68.96 28.56,68.93 28.41,68.90 28.45,68.87 28.70,68.87 28.77,68.84 28.75,68.77 28.48,68.54 28.47,68.49 28.56,68.35 28.69,68.19 29.06,68.12 29.34,68.06 29.53,67.93 29.82,67.75 29.98,67.69 29.94,67.55 29.75,67.43 29.57,67.32 29.39,67.20 29.24,67.10 29.09,66.97 29.07,66.93 29.06,66.89 29.09,66.85 29.29,66.70 29.37,66.62 29.46,66.53 29.54,66.44 29.59,66.36 29.67,66.28 29.72,66.23 29.80,66.18 29.90,66.09 29.94,66.02 30.09,65.79 30.10,65.73 30.09,65.68 30.03,65.67 29.88,65.66 29.72,65.63 29.82,65.57 29.73,65.47 29.72,65.34 29.62,65.27 29.61,65.23 29.81,65.20 29.83,65.15 29.81,65.11 29.72,65.08 29.62,65.04 29.60,65.00 29.60,64.97 29.64,64.91 29.70,64.85 29.78,64.80 30.07,64.77 30.11,64.73 30.13,64.69 30.12,64.64 29.99,64.56 29.99,64.52 30.04,64.44 30.11,64.37 30.39,64.28 30.49,64.24 30.51,64.20 30.53,64.14 30.53,64.08 30.50,64.02 30.41,63.95 30.21,63.80 30.00,63.75 30.05,63.69 30.42,63.50 30.66,63.42 30.98,63.30 31.18,63.21 31.25,63.14 31.34,63.07 31.44,63.01 31.51,62.96 31.54,62.92 31.53,62.89 31.44,62.78 31.38,62.69 31.29,62.57 31.19,62.48 30.94,62.32 30.57,62.13 30.48,62.07 30.31,61.97 30.01,61.76 29.93,61.71 29.69,61.55 29.58,61.49 29.49,61.44 29.25,61.29 28.99,61.17 28.74,61.06 28.66,61.00 28.57,60.96 28.46,60.92 28.41,60.90 28.15,60.75 27.80,60.54 27.67,60.50 27.52,60.49 27.46,60.47 27.24,60.54 27.07,60.52 26.95,60.47 26.72,60.46 26.61,60.44 26.53,60.41 26.52,60.47 26.55,60.55 26.60,60.60 26.61,60.63 26.49,60.55 26.45,60.47 26.38,60.42 26.21,60.41 26.04,60.47 25.95,60.47 26.00,60.43 26.04,60.37 25.95,60.35 25.85,60.31 25.76,60.27 25.66,60.33 25.55,60.30 25.45,60.26 25.27,60.25 25.16,60.19 24.96,60.16 24.85,60.16 24.60,60.11 24.52,60.05 24.45,60.02 24.34,60.04 24.02,60.01 23.72,59.97 23.59,59.97 23.46,59.99 23.33,59.93 23.18,59.84 23.02,59.82 22.96,59.83 23.01,59.87 23.11,59.91 23.19,59.97 23.20,60.02 23.15,60.04 23.08,60.05 23.00,60.10 22.91,60.21 22.84,60.19 22.82,60.10 22.75,60.06 22.70,60.04 22.46,60.03 22.44,60.07 22.47,60.15 22.47,60.20 22.56,60.21 22.59,60.26 22.52,60.26 22.58,60.36 22.52,60.38 22.26,60.40 21.93,60.50 21.85,60.51 21.80,60.59 21.73,60.58 21.61,60.53 21.53,60.57 21.44,60.60 21.41,60.64 21.41,60.70 21.40,60.77 21.38,60.85 21.36,60.97 21.38,61.06 21.45,61.13 21.48,61.17 21.51,61.28 21.52,61.41 21.50,61.46 21.57,61.48 21.53,61.52 21.50,61.55 21.59,61.57 21.55,61.67 21.54,61.70 21.47,61.81 21.39,61.92 21.26,61.99 21.30,62.11 21.35,62.22 21.34,62.28 21.32,62.34 21.17,62.41 21.14,62.51 21.11,62.62 21.12,62.69 21.14,62.74 21.20,62.79 21.46,62.95 21.47,63.03 21.65,63.04 21.57,63.11 21.55,63.15 21.54,63.21 21.80,63.24 21.90,63.21 22.12,63.24 22.32,63.31 22.31,63.35 22.29,63.38 22.24,63.44 22.35,63.44 22.31,63.47 22.32,63.50 22.40,63.49 22.53,63.58 22.53,63.65 22.76,63.68 23.01,63.82 23.13,63.86 23.25,63.90 23.50,64.03 23.60,64.04 23.65,64.13 23.86,64.26 23.92,64.27 24.02,64.39 24.28,64.52 24.44,64.68 24.53,64.74 24.56,64.80 24.66,64.81 24.75,64.85 24.94,64.88 25.13,64.88 25.21,64.85 25.29,64.86 25.28,64.92 25.23,64.95 25.27,64.98 25.37,65.01 25.36,65.06 25.34,65.10 25.26,65.14 25.30,65.24 25.31,65.35 25.35,65.48 25.24,65.55 24.84,65.66 24.76,65.66 24.68,65.67 24.58,65.76 24.62,65.83 24.59,65.86 24.53,65.82 24.40,65.78 24.24,65.81 24.15,65.81
+21.99,60.34 21.92,60.33 21.82,60.38 21.85,60.41 21.82,60.45 21.91,60.44 21.95,60.40 21.98,60.35
+21.22,63.24 21.29,63.23 21.36,63.26 21.42,63.25 21.41,63.20 21.32,63.18 21.25,63.15 21.15,63.20 21.08,63.28 21.23,63.28 21.22,63.24
+22.17,60.37 22.30,60.35 22.42,60.30 22.31,60.27 22.30,60.23 22.35,60.20 22.36,60.17 22.26,60.17 22.21,60.20 22.19,60.24 22.14,60.26 22.08,60.29 22.11,60.31 22.13,60.36
+21.45,60.53 21.44,60.48 21.37,60.49 21.30,60.48 21.25,60.53 21.21,60.60 21.27,60.64 21.30,60.60 21.45,60.53
+21.83,60.14 21.73,60.11 21.71,60.17 21.76,60.20 21.86,60.20 21.83,60.14
+21.63,60.11 21.54,60.10 21.49,60.13 21.57,60.17 21.63,60.17 21.63,60.11
+24.85,64.99 24.70,64.96 24.58,64.98 24.58,65.04 24.65,65.07 24.78,65.09 24.97,65.06 24.89,65.03 24.85,64.99
+19.99,60.35 20.03,60.36 20.09,60.35 20.17,60.31 20.18,60.29 20.24,60.28 20.26,60.26 20.19,60.19 20.13,60.20 20.07,60.19 20.03,60.15 20.03,60.09 19.80,60.08 19.74,60.10 19.67,60.23 19.69,60.27 19.74,60.28 19.78,60.29 19.78,60.21 19.85,60.22 19.87,60.27 19.87,60.30 19.81,60.33 19.79,60.35 19.82,60.39 19.89,60.41 19.95,60.36 19.99,60.35
+19.66,60.19 19.67,60.17 19.63,60.17 19.58,60.14 19.54,60.14 19.52,60.18 19.55,60.24 19.63,60.25 19.66,60.19
+20.61,60.04 20.60,60.02 20.52,60.01 20.49,60.03 20.41,60.03 20.43,60.06 20.49,60.08 20.57,60.07 20.61,60.04</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+let T0=0, FETCHED='';const STEP=3*3600, NSTEP=16;
+// Raja-arvot ovat arvauksia: sade ≥ 0,3 mm / 3 h, tuuli ≥ 7 m/s (keskituuli)
+const RAIN_MIN=3, WIND_MIN=7;
+const COL={g:'#2e9c5a',w:'#f2c400',r:'#4f63e0'};
+const TXT={g:'Good weather',w:'Windy',r:'Rain'};
+const txt=id=>document.getElementById(id).textContent.trim();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+
+let wx=[];
+const near=(la,lo)=>{let b=null,bd=1e9;const c=Math.cos(la*Math.PI/180);for(const p of wx){const d=(p.la-la)**2+((p.lo-lo)*c)**2;if(d<bd){bd=d;b=p}}return b};
+
+const disc=txt('d-disc').split('\n').map(l=>{const a=l.split('|');return {n:a[0],la:+a[1],lo:+a[2],h:a[3],u:'https://frisbeegolfradat.fi/rata/'+(a[4]||slug(a[0])),k:a[5]||''}});
+const golf=JSON.parse(txt('d-golf')).map(a=>({n:a[0],la:a[1],lo:a[2],c:a[3],u:a[4]?'https://'+a[4].replace(/^https?:\/\//,''):'',k:a[5]||''}));
+const all=disc.concat(golf);
+// Ennustepisteet: yksi piste noin 50 km ruutua kohden, ratojen keskelle
+const cells={};for(const c of all){const k=Math.floor(c.la/0.5)+','+Math.floor(c.lo);(cells[k]=cells[k]||[]).push(c)}
+const pts=Object.values(cells).map(a=>[(a.reduce((s,c)=>s+c.la,0)/a.length).toFixed(2),(a.reduce((s,c)=>s+c.lo,0)/a.length).toFixed(2)]);
+async function loadWx(){
+  const st=new Date();st.setUTCMinutes(0,0,0);const et=new Date(st.getTime()+47*3600e3);
+  const iso=d=>d.toISOString().replace('.000','');
+  const batches=[];for(let i=0;i<pts.length;i+=20)batches.push(pts.slice(i,i+20));
+  const raw={};
+  await Promise.all(batches.map(async b=>{
+    const u='https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::forecast::edited::weather::scandinavia::point::multipointcoverage&parameters=Temperature,WindSpeedMS,Precipitation1h&timestep=60&starttime='+iso(st)+'&endtime='+iso(et)+b.map(p=>'&latlon='+p[0]+','+p[1]).join('');
+    const r=await fetch(u);if(!r.ok)throw new Error('FMI '+r.status);const x=await r.text();
+    const pm=x.match(/<gmlcov:positions>([\s\S]*?)<\/gmlcov:positions>/), vm=x.match(/<gml:doubleOrNilReasonTupleList>([\s\S]*?)<\/gml:doubleOrNilReasonTupleList>/);
+    if(!pm||!vm)return;
+    const pos=pm[1].trim().split(/\s*\n\s*/).map(l=>l.trim().split(/\s+/).map(Number));
+    const val=vm[1].trim().split(/\s*\n\s*/).map(l=>l.trim().split(/\s+/).map(Number));
+    pos.forEach((p,i)=>{const k=p[0].toFixed(3)+','+p[1].toFixed(3);(raw[k]=raw[k]||[]).push([p[2],...val[i]])});
+  }));
+  const keys=Object.keys(raw);if(!keys.length)throw new Error('empty response');
+  T0=Math.min(...keys.map(k=>Math.min(...raw[k].map(r=>r[0]))));
+  wx=keys.map(k=>{const [la,lo]=k.split(',').map(Number);const r=raw[k].sort((a,b)=>a[0]-b[0]);const s=[];
+    for(let i=0;i<NSTEP*3;i+=3){const g=r.slice(i,i+3);if(!g.length){s.push(s[s.length-1]||[0,0,0]);continue}
+      s.push([Math.round(g.reduce((a,x)=>a+x[1],0)/g.length),Math.round(Math.max(...g.map(x=>isNaN(x[2])?0:x[2]))),Math.round(g.reduce((a,x)=>a+(isNaN(x[3])?0:x[3]),0)*10)])}
+    return {la,lo,s}});
+  for(const c of all)c.w=near(c.la,c.lo);
+  FETCHED=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Helsinki'}).format(new Date());
+}
+
+const cls=s=>s[2]>=RAIN_MIN?'r':s[1]>=WIND_MIN?'w':'g';
+const fmt=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Helsinki'});
+const fmtH=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Helsinki'});
+
+const map=L.map('map',{preferCanvas:true,zoomSnap:.25,attributionControl:true}).setView([64.6,25.8],5);
+map.attributionControl.setPrefix(false).addAttribution('Weather: Finnish Meteorological Institute · Courses: frisbeegolfradat.fi, golf.fi · Borders: Natural Earth · Municipalities: Statistics Finland (CC BY 4.0)');
+const rings=txt('d-fi').split('\n').map(r=>r.split(' ').map(p=>{const [x,y]=p.split(',').map(Number);return [y,x]}));
+const cs=getComputedStyle(document.documentElement);
+const landStyle=()=>({color:cs.getPropertyValue('--coast').trim()||'#9db4bd',weight:1.2,fillColor:cs.getPropertyValue('--land').trim()||'#fbfcf8',fillOpacity:1,interactive:false});
+const land=L.polygon(rings,landStyle()).addTo(map);
+map.fitBounds(land.getBounds(),{padding:[10,10]});
+const reStyle=()=>land.setStyle(landStyle());
+new MutationObserver(reStyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reStyle);
+
+let view='disc', slot=0;
+const layer=L.layerGroup().addTo(map);
+let marks=[];
+const popup=(c)=>{const s=c.w.s[slot];const k=cls(s);
+  const rows=[['Temperature',s[0]+' °C'],['Wind (max)',s[1]+' m/s'],['Rain 3 h',(s[2]/10).toFixed(1)+' mm']];
+  const extra=[view==='disc'?(c.h?(/rataa/.test(c.h)?c.h.replace('rataa','layouts'):c.h+' holes'):''):(c.c&&c.c!==c.k?c.c:''),c.k].filter(Boolean).join(' · ');
+  return `<div class="pp"><b>${esc(c.n)}</b>${extra?`<div>${esc(extra)}</div>`:''}<span class="st" style="background:${COL[k]};color:${k==='w'?'#17181b':'#fff'}">${TXT[k]}</span><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>${c.u?`<div style="margin-top:6px"><a href="${esc(c.u)}" rel="noopener">${view==='disc'?'Course details':'Course website'} ›</a></div>`:''}</div>`};
+function build(){
+  if(!T0)return;
+  layer.clearLayers();
+  const list=view==='disc'?disc:golf;
+  marks=list.map(c=>{const m=L.circleMarker([c.la,c.lo],{radius:view==='disc'?5:7,weight:1.5,color:'#17181b',fillOpacity:.95});m.c=c;m.bindPopup(()=>popup(c),{maxWidth:280});layer.addLayer(m);return m});
+  paint();
+}
+function paint(){
+  if(!T0)return;
+  const n={g:0,w:0,r:0};
+  for(const m of marks){const k=cls(m.c.w.s[slot]);n[k]++;m.setStyle({fillColor:COL[k]});if(m.isPopupOpen())m.setPopupContent(popup(m.c))}
+  document.getElementById('nG').textContent=n.g;document.getElementById('nW').textContent=n.w;document.getElementById('nR').textContent=n.r;
+  const a=new Date((T0+slot*STEP)*1000), b=new Date((T0+(slot+1)*STEP)*1000);
+  const s=fmt.format(a);
+  document.getElementById('tlab').textContent=s.charAt(0).toUpperCase()+s.slice(1)+'–'+fmtH.format(b);
+}
+const tog=document.getElementById('tog'), sw=document.getElementById('sw');
+function setView(v){view=v;sw.dataset.v=v;tog.setAttribute('aria-checked',v==='golf');document.getElementById('lab').textContent=v==='disc'?'Disc golf':'Golf';
+  document.getElementById('sub').textContent=v==='disc'?`${disc.length} disc golf courses on the map`:`${golf.length} golf courses on the map`;
+  try{localStorage.setItem('fk-view',v)}catch(e){}
+  build();q.value='';hits.innerHTML='';}
+tog.addEventListener('click',()=>setView(view==='disc'?'golf':'disc'));
+const range=document.getElementById('slot');
+range.addEventListener('input',()=>{slot=+range.value;paint()});
+
+const q=document.getElementById('q'), hits=document.getElementById('hits');
+// Haku: nimi, kunta (Tilastokeskuksen kuntarajat 2026) tai golfkentän paikkakunta. Ääkkösettömät haut osuvat myös.
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+q.addEventListener('input',()=>{const s=norm(q.value.trim());if(s.length<2){hits.innerHTML='';return}
+  // first every course in a matching town, then courses elsewhere whose name contains the search
+  const byName=(a,b)=>a.c.n.localeCompare(b.c.n,'fi');
+  const inTown=marks.filter(m=>norm(m.c.k).startsWith(s)||norm(m.c.c||'').startsWith(s)).sort(byName);
+  const named=marks.filter(m=>!inTown.includes(m)&&norm(m.c.n).includes(s)).sort(byName);
+  hits.innerHTML=inTown.concat(named).map(m=>`<li><button type="button" data-i="${marks.indexOf(m)}">${esc(m.c.n)}<small>${esc(m.c.k)}</small></button></li>`).join('')||'<li style="padding:9px 12px;font-size:15px">No matches</li>';});
+hits.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const m=marks[+b.dataset.i];map.setView(m.getLatLng(),11);m.openPopup();hits.innerHTML='';});
+
+const note=document.getElementById('note');
+let v0='disc';try{v0=localStorage.getItem('fk-view')||'disc'}catch(e){}
+note.textContent='Fetching the forecast from the Finnish Meteorological Institute…';document.getElementById('tlab').textContent='Fetching the forecast…';range.disabled=true;
+const start=()=>loadWx().then(()=>{
+  slot=0;range.value=0;range.disabled=false;
+  note.innerHTML=`Forecast: Finnish Meteorological Institute open data, fetched ${esc(FETCHED)} (updates itself), in 3-hour periods on a grid of about 50 km, 48 hours ahead. The colours are a rough guess: rain ≥ 0.3 mm / 3 h, wind ≥ 7 m/s, otherwise good. Golf courses are usually closed in winter.`;
+  setView(view);
+}).catch(e=>{note.textContent='Fetching the forecast failed ('+e.message+'). Trying again in a minute.';setTimeout(start,60000)});
+view=v0==='golf'?'golf':'disc';sw.dataset.v=view;
+start();
+// Haetaan tuore ennuste tunnin välein, jos sivu on auki pitkään
+setInterval(()=>{const keep=view;loadWx().then(()=>{view=keep;setView(view)}).catch(()=>{})},3600e3);
+}
+</script>
+</body>
+</html>
