@@ -10,10 +10,10 @@
 <style>
 /* VOICE work
    IDEA an instrument panel: each tile holds one thing, its geometry is real data
-   PICTURE 99 test answers as circles, filled when right, joined when the same question holds
+   PICTURE one city's home sales per year as circles; the merged town's share in yellow
    COLOUR white, black, concrete greys, one yellow
    TYPE Familjen Grotesk
-   LAYOUT portrait tile left, black data tile right; phone: portrait, data, the rest */
+   LAYOUT a slim navigation bar on top, portrait tile left, black data tile right; phone: nav, portrait, data, the rest */
 :root{color-scheme:light;--ink:#17181b;--soft:#595b60;--con:#d9d9d6;--pale:#ededeb;--y:#ffe600}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 'Familjen Grotesk',system-ui,sans-serif;overflow-x:clip}
@@ -23,9 +23,9 @@ h1{font-size:clamp(34px,3.7vw,56px);line-height:1;letter-spacing:-.03em;font-wei
 h2{font-size:clamp(24px,2.1vw,32px);line-height:1.1;letter-spacing:-.02em;font-weight:500;margin:0 0 12px;text-wrap:balance}
 p{margin:0 0 12px;max-width:38em}
 p:last-child{margin-bottom:0}
-.me{--p:clamp(600px,calc(100svh - 20px),860px);--w:calc(var(--p)*.64);grid-column:span 5;background:linear-gradient(160deg,#ececea,#b9b9b6);height:var(--p)}
+.me{--p:clamp(600px,calc(100svh - 92px),860px);--w:calc(var(--p)*.64);grid-column:span 5;background:linear-gradient(160deg,#ececea,#b9b9b6);height:var(--p)}
 .me img{position:absolute;bottom:0;left:max(calc(50% - var(--w)*.39),calc(100% - var(--w) + 2px));width:var(--w);height:auto;max-width:none;filter:grayscale(1) contrast(1.06)}
-.data{grid-column:span 7;background:var(--ink);color:#fff;height:calc(100svh - 20px);min-height:600px;max-height:860px}
+.data{grid-column:span 7;background:var(--ink);color:#fff;height:calc(100svh - 92px);min-height:600px;max-height:860px}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:start}
 .top>div:first-child{flex:1 1 15em}
 .top h2{margin:0 0 6px}
@@ -62,6 +62,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--y);outline-offset:3
 .fig g{transition:opacity .2s}
 .fig svg.focus g:not(.on){opacity:.28}
 #cap{min-height:1.5em;margin:0;color:#c9cace;max-width:none}
+.fig text{font:14px 'Familjen Grotesk',system-ui,sans-serif;fill:#8b8d93}
 /* below the fold */
 .about{grid-column:span 5;position:sticky;top:0;align-self:start;padding:clamp(40px,6.5vw,104px) clamp(18px,1.8vw,28px) 32px}
 .lead{font-size:clamp(23px,2.35vw,35px);line-height:1.24;letter-spacing:-.02em;max-width:20em;margin:0 0 .7em;text-wrap:pretty}
@@ -78,9 +79,16 @@ summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 summary span{font-size:16px;letter-spacing:0;font-weight:400;color:var(--soft);white-space:nowrap}
 details p{margin:0 0 14px 40px;font-size:18px;max-width:34em}
 details p:last-child{margin-bottom:30px}
-.links{position:relative;z-index:1;display:flex;gap:20px;font-size:17px}
-.links a,.list h2 a,.data h2 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
-.links a:hover,.list h2 a:hover,.data h2 a:hover{text-decoration-thickness:2px}
+/* navigation: a pale bar across the top; the links sit in a pill like the chart's switch */
+.nav{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;padding:8px 8px 8px clamp(18px,1.8vw,28px);background:var(--pale);border-radius:6px;font-size:16px}
+.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:500;letter-spacing:-.01em}
+.brand::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--y);box-shadow:0 0 0 2px var(--ink)}
+.nav ul{display:flex;gap:2px;margin:0;padding:3px;list-style:none;border:1px solid #a9aaa8;border-radius:99px;background:#fff}
+.nav ul a{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 16px;border-radius:99px;color:inherit;text-decoration:none;white-space:nowrap}
+.nav ul a:hover{background:var(--ink);color:#fff}
+.nav ul svg{width:11px;height:11px}
+.list h2 a,.data h2 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+.list h2 a:hover,.data h2 a:hover{text-decoration-thickness:2px}
 details a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 details a:hover{text-decoration-thickness:2px}
 .dark{background:var(--ink);color:#fff;text-decoration:none;justify-content:space-between;min-height:240px}
@@ -92,6 +100,8 @@ button{padding:0 12px}
 }
 @media(max-width:640px){
 .grid>*{grid-column:1/-1!important}
+.nav{padding-left:16px}
+.nav ul a{padding:0 12px}
 .me{--p:126vw}
 .data{height:auto;max-height:none}
 .fig{flex:none;height:108vw}
@@ -104,19 +114,27 @@ details p{margin-left:34px}
 </head>
 <body>
 <main class="grid">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="/" aria-current="page">Niklas Nordman</a>
+    <ul>
+      <li><a href="/journal/">Journal</a></li>
+      <li><a href="/golfkelit/" lang="fi">Golfkelit</a></li>
+      <li><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10L10 2M4 2H10V8"/></svg></a></li>
+    </ul>
+  </nav>
+
   <header class="t me">
     <h1>Niklas Nordman</h1>
     <p class="slogan">Exploring data and analytics, building with AI.</p>
-    <nav class="links"><a href="/journal/">Journal</a><a href="/golfkelit/">Golfkelit</a></nav>
     <img src="portrait-cut.webp" alt="Niklas Nordman" width="900" height="966">
   </header>
 
   <section class="t data">
     <div class="top">
-      <div><h2>Latest project: <a href="/journal/sql-agent-react-loop-evals/">SQL analytics agent</a></h2><p id="res"></p></div>
-      <div class="sw"><button id="b0" aria-pressed="false">Single attempt</button><button id="b1" aria-pressed="true">Agent</button></div>
+      <div><h2>Current Project: Finnish open data as a tested data model</h2><p id="res"></p></div>
+      <div class="sw"><button id="b0" aria-pressed="true">As published</button><button id="b1" aria-pressed="false">Today’s map</button></div>
     </div>
-    <div class="fig"><svg id="dots" role="img" aria-label="99 test answers, filled when right"></svg></div>
+    <div class="fig"><svg id="dots" role="img" aria-label="Homes sold in Lahti each year, 2006 to 2025"></svg></div>
     <p id="cap" aria-live="polite"></p>
     <div class="prog"><p id="step"></p><div id="track"></div></div>
   </section>
@@ -130,7 +148,11 @@ details p{margin-left:34px}
   <div class="list">
     <!-- To add something, copy one <details> row. A new group starts with an <h2>. -->
     <h2>Projects</h2>
-    <details open><summary>SQL analytics agent<span>2026</span></summary>
+    <details open><summary>Finnish open data as a tested data model<span>2026</span></summary>
+      <p>A small data model of population and housing prices in Finnish municipalities, 2006–2025, built with dbt and DuckDB from Statistics Finland’s open data.</p>
+      <p>The two sources use different maps of Finland. Tests flag the nine municipalities that have since merged, and one column puts every old area on today’s map. Work in progress.</p>
+    </details>
+    <details><summary>SQL analytics agent<span>2026</span></summary>
       <p>Ask a question in plain English and the agent writes the SQL, runs it and corrects its own errors. It uses a small local model, so no data leaves the machine.</p>
       <p>I tested it on 33 questions, three tries each. Queries that failed to run dropped from 23 to none. In return, the model does about three times as much work per answer.</p>
       <p>On a second database built from Finnish open statistics, the gain did not carry over. <a href="https://github.com/devniklasnordman/sql-analytics-agent">Code and results on GitHub</a></p>
@@ -163,66 +185,71 @@ details p{margin-left:34px}
 </main>
 <script>
 {
-// 33 questions x 3 tries, from the project's own test logs (2 December 2026)
-const runs=["111111111111010000101111111111111111101110001010111000000111000010111010000111111001011000111100000","111111111111111000111111111111111111111111011000111111100111000111111001010111111000101000111111110"];
-const Q=["How many customers are there?","How many tracks cost more than 0.99?","Which employees are sales support agents?","How many customers are there in each country?","How much was invoiced in 2013?","What is the average track length in minutes?","How many invoices were billed to Finland?","What are the five longest tracks?","What genres are there?","What is the average invoice total?","What is the revenue by country?","Which artist has the most albums?","How many tracks are in each genre?","Who are the five highest-spending customers?","How much revenue did each sales agent bring in?","How many tracks are in the Grunge playlist?","Which album has the most tracks?","What is the revenue by genre?","Which media type sold the most units?","How many customers bought a jazz track?","Which year grew the fastest?","Which country has the highest spend per customer?","Who has the most direct reports?","Which genre earned the most in the USA?","What share of revenue comes from the top ten customers?","How many tracks have never been sold?","Which month had the highest revenue?","How many customers spend more than average?","What is each sales agent's average invoice?","Which album runs the longest?","What was the profit margin in 2012? (not in the data)","Who rated a product below 3? (not in the data)","How often were tracks streamed in 2013? (not in the data)"];
-const $=i=>document.getElementById(i),S=$('dots');let mode=1,base=1,on=-1;
-const rest='Each group of three circles is one question, asked three times. Point at or tap one to read it.';
-const right=t=>[...t].filter(c=>c==='1').length;
-const score=m=>`${right(runs[m])} of 99 test answers right ${m?'with the agent':'with one attempt'}`;
-const answer=(q,m)=>`${Q[q]} Right ${right(runs[m].slice(q*3,q*3+3))} of 3 times.`;
+// Homes sold in housing companies in Lahti, all building types, Statistics Finland table 13mx (CC BY 4.0).
+// Lahti absorbed Nastola in 2016, but the data lists Nastola separately until 2019.
+const Y0=2006,lahti=[2213,2398,1979,2015,2281,2352,2120,2051,1611,1732,1711,1622,1847,1586,2133,2304,1992,1386,1562,1676],
+  nastola=[216,181,182,135,224,202,164,185,312,116,120,114,145,248,0,0,0,0,0,0];
+const $=i=>document.getElementById(i),S=$('dots'),n=lahti.length;let mode=0,on=-1;
+const fmt=v=>v.toLocaleString('en-GB');
+const rest='Each circle is one year of home sales in Lahti. Point at or tap one to read it.';
+const total=i=>lahti[i]+nastola[i];
+const pct=(a,b)=>Math.round((b/a-1)*100);
+const score=m=>m?`From 2019 to 2020: +${pct(total(13),total(14))}% when Nastola is counted every year`:`From 2019 to 2020: +${pct(lahti[13],lahti[14])}%, because Nastola joins the figures in 2020`;
+const answer=(i,m)=>{const y=Y0+i;
+  if(nastola[i]===0)return `${y}: ${fmt(lahti[i])} homes sold in Lahti, Nastola included.${y===2020?' The sales data also changed source this year.':''}`;
+  return m?`${y}: ${fmt(total(i))} homes sold on today’s map, of which ${fmt(nastola[i])} in Nastola.`:`${y}: ${fmt(lahti[i])} homes sold in Lahti. Nastola’s ${fmt(nastola[i])} are listed separately.`};
 // The project's step log. A finished step keeps its line, so the history stays when the next step lands.
 // Add a step: append a line and raise done. Source: the project's case study.
 const steps=[
-  ['Plan','2 Dec 2026','Picked the project: evals first, then the agent, on the Chinook sample database.'],
-  ['Test questions','2 Dec 2026','33 questions with checked answers, and a grader that accepts any correct query.'],
-  ['Baseline','2 Dec 2026','One attempt without a loop: 60.6% of answers right.'],
-  ['Agent','2 Dec 2026','A loop that runs its own SQL and fixes errors: 75.8% right, at 3.2 times the tokens.'],
-  ['Error analysis','2 Dec 2026','Tried SQLite hints on both systems. No clear gain, so the change was dropped.'],
-  ['Safety tests','5 Dec 2026','The tools blocked 15 of 15 attacks, but instructions hidden in the data still worked.'],
-  ['Release','5 Dec 2026','Code, README and MIT licence published on GitHub.'],
-  ['Second database','5 Dec 2026','On Finnish open statistics the gain did not carry over: 59.3% against 64.8%.'],
-  ['Give-up fix','5 Dec 2026','Asked the agent to retry instead of giving up. It rescued 2 of 19 give-ups, so the change was dropped.']
-],done=9;
-const chartOf={2:0,3:1}; // steps whose results the chart shows: Baseline = one attempt, Agent = agent
-const hint=`<span class="hint">${done} steps done. Point at or tap one to see what it produced.</span>`;
+  ['Plan','8 Dec 2026','Three business questions, a star schema and the quality rules, on Statistics Finland open data.'],
+  ['Source views','8 Dec 2026','Three views and 17 tests. One warning: nine housing price areas are not on today’s map.'],
+  ['Star schema','8 Dec 2026','Two fact tables, three dimensions and 48 tests. They showed the 2020 jump that the mergers cause.'],
+  ['Quality rules','',''],
+  ['Questions in SQL','',''],
+  ['Release','','']
+],done=3;
+const hint=`<span class="hint">${done} of ${steps.length} steps done. Point at or tap one to see what it produced.</span>`;
 const stepText=i=>`<b>${steps[i][0]} · ${steps[i][1]}</b> ${steps[i][2]}`;
 // texts are stacked once, so nothing moves when they change, on load, on resize or on hover
 const stack=(el,texts)=>{el.classList.add('stack');el.innerHTML='<span></span>'+texts.map(t=>`<span class="ghost" aria-hidden="true">${t}</span>`).join('')};
 const put=(el,h)=>{el.firstChild.innerHTML=h};
-stack($('cap'),[rest,...Q.map((_,q)=>answer(q,0)),...Q.map((_,q)=>answer(q,1))]);
+stack($('cap'),[rest,...lahti.map((_,i)=>answer(i,0)),...lahti.map((_,i)=>answer(i,1))]);
 stack($('res'),[score(0),score(1)]);
-stack($('step'),[hint,...steps.map((_,i)=>stepText(i))]);
+stack($('step'),[hint,...steps.slice(0,done).map((_,i)=>stepText(i))]);
 const draw=()=>{
   const W=S.clientWidth,H=S.clientHeight;if(!W)return;
-  const wide=W/H>1,C=wide?11:9,R=wide?9:11,dx=W/C,dy=H/R,r=Math.min(dx,dy)*.36;
-  // neighbours in a group sit slightly closer than neighbouring groups
-  const at=(q,t)=>wide?[(q%11+.5)*dx,(Math.floor(q/11)*3+1.5+(t-1)*.94)*dy]:[((q%3)*3+1.5+(t-1)*.94)*dx,(Math.floor(q/3)+.5)*dy];
+  // the axis starts at 1,200 so the years can be told apart; gridlines show the scale
+  const top=12,bot=30,dx=W/n,r=Math.min(dx*.3,11),lo=1200,hi=2700;
+  const x=i=>(i+.5)*dx,y=v=>top+(H-top-bot)*(hi-v)/(hi-lo);
+  const val=i=>mode?total(i):lahti[i];
+  const line=lahti.map((_,i)=>`${i?'L':'M'}${x(i)},${y(val(i))}`).join('');
+  const gx=x(13.5),grid=[1500,2000,2500];
   S.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  S.innerHTML=Q.map((_,q)=>{
-    const v=[0,1,2].map(t=>runs[mode][q*3+t]==='1'),p=[0,1,2].map(t=>at(q,t));
-    const a=p[0],b=p[2];
-    return `<g data-q="${q}" class="${q===on?'on':''}"><path d="M${a}L${b}" stroke="transparent" stroke-width="${r*2.4}" stroke-linecap="round"/>`+
-      [0,1].map(t=>v[t]&&v[t+1]?`<path d="M${p[t]}L${p[t+1]}" stroke="#fff" stroke-width="2"/>`:'').join('')+
-      p.map((c,t)=>`<circle cx="${c[0]}" cy="${c[1]}" r="${r}" fill="${v[t]?'#fff':'#17181b'}" stroke="${v[t]?'#fff':'#777a81'}" stroke-width="2"/>`).join('')+'</g>'}).join('');
+  S.innerHTML=grid.map(v=>`<path d="M0,${y(v)}H${W}" stroke="#2f3136" stroke-width="1"/><text x="0" y="${y(v)-6}">${fmt(v)}</text>`).join('')+
+    `<text x="0" y="${H-6}">${Y0}</text><text x="${gx+8}" y="${H-6}">2020</text><text x="${W}" y="${H-6}" text-anchor="end">${Y0+n-1}</text>`+
+    `<path d="M${gx},${top}V${H-bot+4}" stroke="#4b4d53" stroke-width="1" stroke-dasharray="3 4"/>`+
+    `<path d="${line}" fill="none" stroke="#fff" stroke-width="2"/>`+
+    lahti.map((_,i)=>{const share=mode&&nastola[i]>0;
+      return `<g data-i="${i}" class="${i===on?'on':''}"><rect x="${i*dx}" y="0" width="${dx}" height="${H}" fill="transparent"/>`+
+        (share?`<path d="M${x(i)},${y(lahti[i])}V${y(total(i))}" stroke="#ffe600" stroke-width="${Math.max(2,r*.5)}"/><circle cx="${x(i)}" cy="${y(lahti[i])}" r="${r*.55}" fill="#17181b" stroke="#777a81" stroke-width="2"/>`:'')+
+        `<circle cx="${x(i)}" cy="${y(val(i))}" r="${r}" fill="${share?'#ffe600':'#fff'}" stroke="${share?'#ffe600':'#fff'}" stroke-width="2"/></g>`}).join('');
 };
 const set=m=>{mode=m;$('b0').setAttribute('aria-pressed',m===0);$('b1').setAttribute('aria-pressed',m===1);
   put($('res'),score(m));put($('cap'),on<0?rest:answer(on,m));draw()};
-$('b0').onclick=()=>{base=0;set(0)};$('b1').onclick=()=>{base=1;set(1)};
-// the question you point at stays bright, the others fade
-const focus=q=>{on=q;S.classList.toggle('focus',q>=0);
-  for(const g of S.children)g.classList.toggle('on',+g.dataset.q===q);put($('cap'),q<0?rest:answer(q,mode))};
-const tell=e=>{const g=e.target.closest('g');if(g)focus(+g.dataset.q)};
+$('b0').onclick=()=>set(0);$('b1').onclick=()=>set(1);
+// the year you point at stays bright, the others fade
+const focus=i=>{on=i;S.classList.toggle('focus',i>=0);
+  for(const g of S.querySelectorAll('g'))g.classList.toggle('on',+g.dataset.i===i);put($('cap'),i<0?rest:answer(i,mode))};
+const tell=e=>{const g=e.target.closest('g');if(g)focus(+g.dataset.i)};
 S.addEventListener('pointerover',tell);S.addEventListener('click',tell);
 S.addEventListener('pointerleave',()=>focus(-1));
-set(1);
-// the step log under the chart; Baseline and Agent also switch the chart to their own results
+set(0);
+// the step log under the chart; only the switch changes the chart
 const showStep=i=>{put($('step'),i<0?hint:stepText(i));
-  [...$('track').children].forEach((el,j)=>el.classList.toggle('now',j===i));
-  const m=i in chartOf?chartOf[i]:base;if(m!==mode)set(m)};
-$('track').innerHTML=steps.map(([n],i)=>`<i tabindex="${i<done?0:-1}" role="img" aria-label="${n}" class="${i<done?'ok':''}"></i>`).join('');
+  [...$('track').children].forEach((el,j)=>el.classList.toggle('now',j===i))};
+$('track').innerHTML=steps.map(([n],i)=>`<i tabindex="${i<done?0:-1}" role="img" aria-label="${n}${i<done?'':' (to do)'}" class="${i<done?'ok':''}"></i>`).join('');
 const pick=e=>{const el=e.target.closest('#track i');if(!el)return;const i=[...$('track').children].indexOf(el);
-  if(i>=done)return;if(e.type==='click'&&i in chartOf)base=chartOf[i];showStep(i)};
+  if(i>=done)return;showStep(i)};
 ['pointerover','click','focusin'].forEach(t=>$('track').addEventListener(t,pick));
 $('track').addEventListener('pointerleave',()=>showStep(-1));
 $('track').addEventListener('focusout',()=>showStep(-1));
