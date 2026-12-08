@@ -6,7 +6,7 @@ Usage, from the repo root:
 Writes journal/<slug>/index.html for lang: en and journal/<slug>/fi/index.html
 for lang: fi, then rebuilds the list of all posts in journal/index.html. The cover image is not copied; put it at journal/<slug>/cover.png.
 Supports the Markdown the drafts use: ## headings, paragraphs, - and 1. lists,
-``` code blocks, **bold**, *italic*, `code` and bare https links. A ```prompt
+``` code blocks, | tables |, **bold**, *italic*, `code` and bare https links. A ```prompt
 block becomes a box with a copy button (id="prompt", so /journal/<slug>/#prompt links to it).
 """
 import html, re, sys
@@ -71,6 +71,19 @@ def blocks(body):
             else:
                 out.append(f"<pre><code>{code}</code></pre>")
             i = j + 1
+            continue
+        if line.startswith("|"):  # a table: header row, |---| separator, body rows
+            flush()
+            j = i
+            while j < len(lines) and lines[j].startswith("|"):
+                j += 1
+            cells = lambda row: [c.strip() for c in row.strip().strip("|").split("|")]
+            head, rows = cells(lines[i]), [cells(r) for r in lines[i + 2:j]]
+            out.append('<div class="table"><table><thead><tr>' + "".join(f"<th>{inline(c)}</th>" for c in head)
+                       + "</tr></thead><tbody>"
+                       + "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in rows)
+                       + "</tbody></table></div>")
+            i = j
             continue
         if line.startswith("# "):
             pass  # the title comes from the front matter

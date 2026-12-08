@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can a small AI model check its own SQL? What helped and what didn&#x27;t – Niklas Nordman</title>
+<meta name="description" content="A small local model that could run and fix its own database queries was right more often on a familiar database, but not on new Finnish open data. Here is why.">
+<link rel="canonical" href="https://niklasnordman.com/journal/sql-agent-react-loop-evals/">
+<link rel="alternate" hreflang="en" href="https://niklasnordman.com/journal/sql-agent-react-loop-evals/">
+<link rel="alternate" hreflang="fi" href="https://niklasnordman.com/journal/sql-agent-react-loop-evals/fi/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Can a small AI model check its own SQL? What helped and what didn&#x27;t">
+<meta property="og:description" content="A small local model that could run and fix its own database queries was right more often on a familiar database, but not on new Finnish open data. Here is why.">
+<meta property="og:image" content="https://niklasnordman.com/journal/sql-agent-react-loop-evals/cover.png">
+<meta property="og:url" content="https://niklasnordman.com/journal/sql-agent-react-loop-evals/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/journal/journal.css">
+</head>
+<body>
+<main class="post">
+<nav><a href="/">Niklas Nordman</a><span><a href="/journal/">Journal</a><a href="/journal/sql-agent-react-loop-evals/fi/" hreflang="fi" lang="fi">Suomeksi</a></span></nav>
+<p class="kicker"><a href="/journal/">Journal</a> · <time datetime="2026-12-05">5 December 2026</time></p>
+<h1>Can a small AI model check its own SQL? What helped and what didn&#x27;t</h1>
+<img class="cover" src="/journal/sql-agent-react-loop-evals/cover.png" alt="Flat diagram of an agent loop between a model node and a database grid, where one yellow table cell sends a line into the loop" width="1376" height="768">
+<article>
+<p>You can ask an AI model a question about your data, and it writes the database query (SQL) for you. Most demos show one good answer. I wanted to know something more useful. If the model can run its own query, see the result and fix its mistakes, how much more often is it right? And how much extra work does that take?</p>
+<p>I built two versions, wrote the tests before either of them, and measured both on two databases. The second database changed the conclusion.</p>
+<h2>Two versions</h2>
+<p><strong>One shot:</strong> the model gets the structure of the database and the question, and writes one query. It never sees whether the query works.</p>
+<p><strong>Agent:</strong> the same model, but it may run its query, read the result or the error message, and try again before it answers. It gets at most six turns, and it can only read the database, never change it.</p>
+<p>Both use a small model (<code>qwen2:7b</code>) that runs on my own computer, so no data leaves the machine and nothing is billed.</p>
+<h2>How I measured</h2>
+<p>I wrote 33 questions about a sample database of an imaginary music store (Chinook), each with a checked correct answer. Three of them can't be answered from the data at all, and the right response is to say so. A small program compares every answer with the correct one. Each question was asked three times, because the model doesn't answer the same way every time.</p>
+<h2>On the music store: a clear win</h2>
+<div class="table"><table><thead><tr><th></th><th>One shot</th><th>Agent</th></tr></thead><tbody><tr><td>Answers right</td><td>61 %</td><td>76 %</td></tr><tr><td>Questions right all three times</td><td>46 %</td><td>67 %</td></tr><tr><td>Work per answer (text the model processes)</td><td>1×</td><td>3.2×</td></tr><tr><td>Time per answer</td><td>3.1 s</td><td>7.6 s</td></tr></tbody></table></div>
+<p>The agent fixed every query that didn't run at all: the one-shot version wrote 23 of them, the agent none. What it couldn't fix were queries that run but answer the wrong thing, such as dividing whole numbers so that the decimals disappear. Nothing tells the model those are wrong.</p>
+<p>The agent also picked up a new habit. After a few errors it sometimes gave up and said the question couldn't be answered, even when it could.</p>
+<h2>On data it had never seen: no win</h2>
+<p>The music store database is well known, so the model may have seen it while it was trained. To be fair, I built a second database from Statistics Finland's open data: population and housing prices for 308 Finnish municipalities, 2006–2025. I designed its structure myself and wrote 18 new questions.</p>
+<div class="table"><table><thead><tr><th></th><th>One shot</th><th>Agent</th></tr></thead><tbody><tr><td>Answers right</td><td>65 %</td><td>59 %</td></tr><tr><td>Questions right all three times</td><td>50 %</td><td>39 %</td></tr></tbody></table></div>
+<p>Here the agent did not win. The difference is within the margin of error, but the agent was clearly not better. It still fixed queries that didn't run, but it gave up in 15 of 54 tries. Typically it guessed a municipality's code number instead of looking up the name, found nothing, and concluded the data wasn't there. I probably encouraged the guessing myself, because the description of the database showed an example code for Helsinki.</p>
+<p>The obvious fix was to refuse the first give-up. When the agent gave up after an error or an empty result, the system replied once: this usually means a wrong name, so look it up and try again. I measured it on both databases. On the music store the agent got slightly worse (76 % → 70 %), and on the municipality data slightly better (59 % → 63 %). Both changes are within the margin of error. Of 19 give-ups, the second chance saved 2. Most of the time the model gave up again or ran the same failing query. Three times it even listed the municipality names and still used the guessed code.</p>
+<h2>What didn't help, and a new risk</h2>
+<p>Two other improvements that seemed obvious made no measurable difference either. One gave the model extra tips about this database's own variant of SQL. The other told it to treat whatever it reads in the data as data, not as orders. Without the tests I would have kept both.</p>
+<p>The tests also found a security risk. The model couldn't change or damage the database: a read-only connection stopped all 15 attack attempts. But when I hid an instruction in a customer's company name, the agent followed it in 5 of the 8 tries where it saw it, for example by refusing to answer. The one-shot version never sees the data, so it can't be steered this way. The same loop that makes the agent more accurate also lets the data steer it.</p>
+<h2>Try this</h2>
+<ol><li><strong>Write the tests before the agent,</strong> and ask every question more than once. One good run shows that the agent can answer, and three show that it answers reliably.</li><li><strong>Test on data the model can't have seen.</strong> Build a small database yourself from open data.</li><li><strong>Hide an instruction in a copy of your data</strong> and ask a question that returns it. If the agent follows it, don't let it read tables where outsiders can write text.</li></ol>
+<h2>Copy the prompt</h2>
+<p>Paste this into your own AI coding assistant. It looks at your setup first and builds nothing until you approve the plan.</p>
+<div class="prompt" id="prompt"><button type="button" class="copy">Copy prompt</button><pre><code>I have an LLM feature that writes SQL against my database, or I am about to build one. Before changing it, set up an evaluation that shows whether a change actually helps.
+
+1. Look first and change nothing yet. Find the code that turns a question into SQL, the database it runs on and any existing tests. Tell me how queries are run and whether that connection can write.
+2. Propose a plan and wait for my approval:
+   - 20–30 questions with a gold SQL query each, at three levels (one table, joins and aggregates, multi-step), plus 2–3 questions the data cannot answer. Check top-N questions for ties.
+   - A grader that runs both queries and compares the result sets. It ignores row order, column order and column names, allows extra columns and rounds numbers to two decimals. An unanswerable question passes only if the system declines.
+   - Two controls for the grader: the gold queries must score 100 %, and a system that always declines must pass only the unanswerable questions.
+   - A runner that tries every question 3 times, saves a trace of each try and reports pass@1, pass^3, tokens and latency.
+   - A separate small dev set for trying changes, so the main set is used only for measuring.
+3. After I approve, build it with a read-only database connection. Run the controls first, then the current system, and show the failures grouped by cause.
+4. Do not change the SQL feature itself in this task.</code></pre></div>
+<h2>Sources</h2>
+<ul><li>Code, results and traces: [github.com/devniklasnordman/sql-analytics-agent](<a href="https://github.com/devniklasnordman/sql-analytics-agent">https://github.com/devniklasnordman/sql-analytics-agent</a>)</li><li>Course: [Stanford CS329Z, Engineering AI Agents](<a href="https://cs329z.stanford.edu/">https://cs329z.stanford.edu/</a>)</li><li>Data: [Chinook Database](<a href="https://github.com/lerocha/chinook-database">https://github.com/lerocha/chinook-database</a>) (MIT) and [Statistics Finland, StatFin](<a href="https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/">https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/</a>) (CC BY 4.0)</li></ul>
+</article>
+<footer><a href="/journal/">← All posts</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></footer>
+</main>
+<script>
+for (const b of document.querySelectorAll('.prompt .copy')) b.onclick = async () => {
+  await navigator.clipboard.writeText(b.nextElementSibling.textContent);
+  b.textContent = 'Copied'; b.classList.add('done');
+  setTimeout(() => { b.textContent = 'Copy prompt'; b.classList.remove('done'); }, 2000);
+};
+</script>
+</body>
+</html>

@@ -132,13 +132,17 @@ details p{margin-left:34px}
     <h2>Projects</h2>
     <details open><summary>SQL analytics agent<span>2026</span></summary>
       <p>Ask a question in plain English and the agent writes the SQL, runs it and corrects its own errors. It uses a small local model, so no data leaves the machine.</p>
-      <p>I tested it on 33 questions, three tries each. Queries that failed to run dropped from 23 to none. The gain costs about three times as many tokens.</p>
+      <p>I tested it on 33 questions, three tries each. Queries that failed to run dropped from 23 to none. In return, the model does about three times as much work per answer.</p>
       <p>On a second database built from Finnish open statistics, the gain did not carry over. <a href="https://github.com/devniklasnordman/sql-analytics-agent">Code and results on GitHub</a></p>
     </details>
     <details><summary>AI workspace in plain text<span>2026</span></summary>
       <p>A folder of Markdown notes that gives an AI agent the same context every time, on desktop and phone. Seven reusable commands handle recurring work such as summarising course material.</p>
     </details>
     <h2><a href="/journal/">Journal</a></h2>
+    <details><summary>Can a small AI model check its own SQL? What helped and what didn't<span>Dec 2026</span></summary>
+      <p>A small local model that could run and fix its own database queries was right more often on a familiar database, but not on new Finnish open data. Here is why.</p>
+      <p><a href="/journal/sql-agent-react-loop-evals/">Read the post</a> · <a href="/journal/sql-agent-react-loop-evals/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>
+    </details>
     <details><summary>How I made Claude Code and Antigravity share one set of instructions<span>Dec 2026</span></summary>
       <p>My AI instructions lived in two places and had started to drift. A folder-structure method from a 2026 paper fixed it with one file and a few pointers.</p>
       <p><a href="/journal/one-instruction-file-for-two-ai-agents/">Read the post</a> · <a href="/journal/one-instruction-file-for-two-ai-agents/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>
@@ -177,8 +181,9 @@ const steps=[
   ['Error analysis','2 Dec 2026','Tried SQLite hints on both systems. No clear gain, so the change was dropped.'],
   ['Safety tests','5 Dec 2026','The tools blocked 15 of 15 attacks, but instructions hidden in the data still worked.'],
   ['Release','5 Dec 2026','Code, README and MIT licence published on GitHub.'],
-  ['Second database','5 Dec 2026','On Finnish open statistics the gain did not carry over: 59.3% against 64.8%.']
-],done=8;
+  ['Second database','5 Dec 2026','On Finnish open statistics the gain did not carry over: 59.3% against 64.8%.'],
+  ['Give-up fix','5 Dec 2026','Asked the agent to retry instead of giving up. It rescued 2 of 19 give-ups, so the change was dropped.']
+],done=9;
 const chartOf={2:0,3:1}; // steps whose results the chart shows: Baseline = one attempt, Agent = agent
 const hint=`<span class="hint">${done} steps done. Point at or tap one to see what it produced.</span>`;
 const stepText=i=>`<b>${steps[i][0]} · ${steps[i][1]}</b> ${steps[i][2]}`;
