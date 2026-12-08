@@ -145,7 +145,7 @@ for (const b of document.querySelectorAll('.prompt .copy')) b.onclick = async ()
 </head>
 <body>
 <main class="post">
-<nav><a href="/">Niklas Nordman</a><span><a href="/journal/">Journal</a><a href="{url(other)}" hreflang="{other}" lang="{other}">{ui['other_label']}</a></span></nav>
+<nav><a href="/">Niklas Nordman</a><span><a href="/journal/">Journal</a><a href="/golfkelit/">Golfkelit</a><a href="{url(other)}" hreflang="{other}" lang="{other}">{ui['other_label']}</a></span></nav>
 <p class="kicker"><a href="/journal/">Journal</a> · <time datetime="{meta['date']}">{ui['date'](y, m, d)}</time></p>
 <h1>{e(meta['title'])}</h1>
 <img class="cover" src="{cover}" alt="{e(meta['image_alt'])}" width="1376" height="768">
@@ -188,7 +188,7 @@ def journal_index():
 </head>
 <body>
 <main class="post">
-<nav><a href="/">Niklas Nordman</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></nav>
+<nav><a href="/">Niklas Nordman</a><span><a href="/golfkelit/">Golfkelit</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></span></nav>
 <h1>Journal</h1>
 <p class="lede">{intro}</p>
 <ol class="entries">
