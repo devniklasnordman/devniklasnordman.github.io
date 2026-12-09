@@ -1,48 +1,67 @@
-/* Journal post pages. Colours and type follow index.html. */
-:root{color-scheme:light;--ink:#17181b;--soft:#595b60;--pale:#ededeb;--y:#ffe600}
-*{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 'Familjen Grotesk',system-ui,sans-serif}
-.post{max-width:760px;margin:auto;padding:24px clamp(18px,4vw,28px) 64px}
-nav,footer{display:flex;justify-content:space-between;gap:24px;font-size:16px}
-nav{margin-bottom:clamp(40px,8vw,88px)}
-footer{border-top:1px solid #a9aaa8;margin-top:56px;padding-top:20px}
-a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+/* Journal pages. Tokens follow the front page: steel-grey grained paper, near-black ink, one orange.
+   Inter Tight for headings, Inter for text. */
+:root{color-scheme:light;--bg:#d7dce2;--card:#eef1f4;--ink:#0d0d0d;--text:#1c1e21;--soft:#5b616a;--line:#b9bfc7;--a:#ff5a1f;--win:#0c0c0d}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:18px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:-1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.post{max-width:760px;margin:auto;padding:0 clamp(16px,4vw,28px) 64px}
+a{color:var(--ink);text-underline-offset:3px;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
-a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.kicker{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:16px;margin:0 0 14px}
-.kicker::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--y)}
-h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.03em;font-weight:500;margin:0 0 32px;text-wrap:balance}
-h2{font-size:clamp(23px,3vw,30px);line-height:1.15;letter-spacing:-.02em;font-weight:500;margin:48px 0 14px}
-.cover{display:block;width:100%;height:auto;border-radius:6px;background:var(--ink);margin-bottom:40px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+/* header: brand left, links right, a hairline across the whole window */
+nav,footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 24px;font-size:16px}
+nav{position:relative;min-height:72px;margin-bottom:clamp(40px,8vw,88px)}
+nav::after{content:"";position:absolute;left:50%;bottom:0;width:100vw;height:1px;translate:-50% 0;background:var(--line)}
+nav>a:first-child{display:flex;align-items:center;gap:10px;font-weight:500;text-decoration:none}
+nav>a:first-child::before{content:"";width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,var(--a) 0 4.5px,var(--ink) 5px)}
+nav span{display:flex;flex-wrap:wrap;gap:0 24px}
+nav span a{color:var(--soft);text-decoration:none;display:inline-flex;min-height:44px;align-items:center}
+nav span a:hover,nav [aria-current]{color:var(--ink)}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px;color:var(--soft)}
+/* headings */
+h1,h2{font-family:'Inter Tight',Inter,sans-serif;font-weight:400;color:var(--ink);text-wrap:balance}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.04;letter-spacing:-.03em;margin:0 0 32px}
+h2{font-size:clamp(24px,3vw,31px);line-height:1.15;letter-spacing:-.02em;margin:52px 0 14px}
+.kicker{display:flex;flex-wrap:wrap;align-items:center;gap:10px;color:var(--soft);font-size:15px;margin:0 0 16px}
+.kicker::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--a)}
+.kicker a{text-decoration:none;color:inherit}
+.kicker a:hover{text-decoration:underline;color:var(--ink)}
+.cover{display:block;width:100%;height:auto;border-radius:16px;background:var(--win);margin-bottom:44px;box-shadow:0 30px 60px -34px rgba(0,0,0,.55)}
+/* body text */
 p,ul,ol{margin:0 0 18px}
 p,li{overflow-wrap:break-word} /* long bare URLs wrap instead of widening the page on phones */
 ul,ol{padding-left:1.3em}
 li{margin-bottom:8px}
-code{font:.86em/1.4 ui-monospace,Consolas,monospace;background:var(--pale);border-radius:4px;padding:.12em .35em}
-pre{background:var(--ink);color:#fff;border-radius:6px;padding:18px 20px;overflow-x:auto;margin:0 0 22px}
-pre code{background:none;padding:0;font-size:14px;line-height:1.6}
-/* tables: numbers right-aligned, scroll sideways on narrow screens */
-.table{overflow-x:auto;margin:0 0 22px}
+li::marker{color:var(--soft)}
+strong{font-weight:500;color:var(--ink)}
+code{font:.84em/1.4 ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:.08em .35em}
+pre{background:var(--win);color:#eceeea;border-radius:12px;border:1px solid #232428;padding:18px 20px;overflow-x:auto;margin:0 0 22px}
+pre code{background:none;border:0;padding:0;font-size:14px;line-height:1.6}
+/* tables: a light card, numbers right-aligned, scroll sideways on narrow screens */
+.table{overflow-x:auto;margin:0 0 24px;background:var(--card);border-radius:14px;padding:6px 18px}
 table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
-th,td{padding:8px 14px 8px 0;text-align:left;border-bottom:1px solid #d6d6d3;vertical-align:top}
-th{font-weight:500;border-bottom:1px solid var(--ink)}
+th,td{padding:10px 14px 10px 0;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-weight:500;color:var(--ink)}
 td+td,th+th{text-align:right;white-space:nowrap}
-/* a prompt readers copy into their own agent */
-.prompt{position:relative;background:var(--pale);border-radius:6px;margin:0 0 22px;scroll-margin-top:24px}
-.prompt pre{background:none;color:var(--ink);margin:0;padding:60px 20px 20px;white-space:pre-wrap}
-.copy{position:absolute;top:12px;right:12px;font:inherit;font-size:15px;color:#fff;background:var(--ink);border:0;border-radius:99px;min-height:38px;padding:0 16px;cursor:pointer}
-.copy:hover{background:#34363b}
-.copy.done{background:var(--y);color:var(--ink)}
-.copy:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-/* navigation */
-nav span{display:flex;gap:20px}
-.kicker a{text-decoration:none}
-.kicker a:hover{text-decoration:underline}
-/* the journal's list of posts */
-.lede{font-size:clamp(19px,2.2vw,23px);line-height:1.35;color:var(--soft);margin:0 0 48px}
-.entries{list-style:none;padding:0;margin:0}
-.entries li{border-top:1px solid #a9aaa8;padding:24px 0 8px;margin:0}
-.entries time{color:var(--soft);font-size:16px}
-.entries h2{margin:6px 0 10px}
+/* a prompt readers copy into their own agent: shown as a small app window */
+.prompt{position:relative;background:var(--win);border-radius:14px;border:1px solid #232428;margin:0 0 24px;scroll-margin-top:24px;box-shadow:0 24px 50px -30px rgba(0,0,0,.55)}
+.prompt::before{content:"Prompt";position:absolute;left:18px;top:18px;font-size:14px;color:#9a9da3}
+.prompt pre{background:none;border:0;color:#eceeea;margin:0;padding:64px 20px 22px;white-space:pre-wrap}
+.copy{position:absolute;top:12px;right:12px;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:0;border-radius:9px;min-height:40px;padding:0 16px;cursor:pointer}
+.copy:hover{background:#fff}
+.copy.done{background:var(--a);color:var(--ink)}
+.copy:focus-visible{outline:2px solid #fff;outline-offset:3px}
+/* the journal's list of posts, in one card like the front page list */
+.lede{font-size:clamp(19px,2.2vw,23px);line-height:1.4;color:var(--soft);margin:0 0 40px}
+.entries{list-style:none;padding:8px clamp(16px,3vw,28px);margin:0;background:var(--card);border-radius:18px;box-shadow:0 18px 40px -28px rgba(0,0,0,.3)}
+.entries li{border-top:1px solid var(--line);padding:22px 0 6px;margin:0}
+.entries li:first-child{border-top:0}
+.entries time{color:var(--soft);font-size:15px}
+.entries h2{margin:6px 0 10px;font-size:clamp(22px,2.6vw,27px)}
 .entries h2 a{text-decoration:none}
-.entries h2 a:hover{text-decoration:underline}
+.entries h2 a:hover{text-decoration:underline;text-decoration-color:var(--a)}
+.entries p{color:var(--soft)}
+@media(max-width:560px){nav{padding-block:8px}nav>a:first-child{flex-basis:100%;min-height:44px}}

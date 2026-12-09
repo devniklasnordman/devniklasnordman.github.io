@@ -4,189 +4,233 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Niklas Nordman</title>
-<meta name="description" content="Niklas Nordman: exploring data and analytics, building with AI.">
+<meta name="description" content="Niklas Nordman’s experiments with AI and data: small apps, dashboards and notes on what he learned along the way.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE work
-   IDEA an instrument panel: each tile holds one thing, its geometry is real data
-   PICTURE one city's home sales per year as circles; the merged town's share in yellow
-   COLOUR white, black, concrete greys, one yellow
-   TYPE Familjen Grotesk
-   LAYOUT a slim navigation bar on top, portrait tile left, black data tile right; phone: nav, portrait, data, the rest */
-:root{color-scheme:light;--ink:#17181b;--soft:#595b60;--con:#d9d9d6;--pale:#ededeb;--y:#ffe600}
+/* VOICE work, quiet and expensive
+   IDEA a product page for a tool: calm grained paper, the work shown running inside a dark app window
+   PICTURE the current project as an app: steps in the sidebar, the Lahti chart on a dotted canvas, readouts on the right
+   COLOUR steel-grey grained paper, near-black ink, one orange accent
+   TYPE Inter Tight 400 for two-tone headings, Inter for text
+   LAYOUT hairline header, heading left with portrait card right, app window full width, list in a card; phone: heading, portrait, window, list */
+:root{color-scheme:light;--bg:#d7dce2;--card:#eef1f4;--ink:#0d0d0d;--soft:#5b616a;--line:#b9bfc7;--a:#ff5a1f;--on:#0d0d0d;--win:#0c0c0d;--grain:.5}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 'Familjen Grotesk',system-ui,sans-serif;overflow-x:clip}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;padding:10px;max-width:1560px;margin:auto}
-.t{border-radius:6px;padding:clamp(18px,1.8vw,28px);background:var(--pale);position:relative;overflow:hidden;display:flex;flex-direction:column}
-h1{font-size:clamp(34px,3.7vw,56px);line-height:1;letter-spacing:-.03em;font-weight:500;margin:0 0 12px}
-h2{font-size:clamp(24px,2.1vw,32px);line-height:1.1;letter-spacing:-.02em;font-weight:500;margin:0 0 12px;text-wrap:balance}
-p{margin:0 0 12px;max-width:38em}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:var(--grain);z-index:-1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+p{margin:0 0 12px}
 p:last-child{margin-bottom:0}
-.me{--p:clamp(600px,calc(100svh - 92px),860px);--w:calc(var(--p)*.64);grid-column:span 5;background:linear-gradient(160deg,#ececea,#b9b9b6);height:var(--p)}
-.me img{position:absolute;bottom:0;left:max(calc(50% - var(--w)*.39),calc(100% - var(--w) + 2px));width:var(--w);height:auto;max-width:none;filter:grayscale(1) contrast(1.06)}
-.data{grid-column:span 7;background:var(--ink);color:#fff;height:calc(100svh - 92px);min-height:600px;max-height:860px}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;align-items:start}
-.top>div:first-child{flex:1 1 15em}
-.top h2{margin:0 0 6px}
-#res{margin:0;color:#c9cace}
-.slogan{text-wrap:balance;font-size:clamp(19px,1.65vw,25px);line-height:1.25;letter-spacing:-.01em}
-.prog{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;border-top:1px solid #4b4d53;padding-top:18px;margin-top:14px}
-.prog p{margin:0}
-#track{display:flex}
-#track i{width:18px;height:18px;border:2px solid #777a81;border-radius:50%}
-#track i+i{margin-left:20px;position:relative}
-#track i+i::before{content:"";position:absolute;right:calc(100% + 2px);top:6px;width:20px;height:2px;background:#777a81}
-#track .ok{background:#fff;border-color:#fff}
-#track .ok::before{background:#fff!important}
-#track .now{background:var(--y);border-color:var(--y)}
-#track i{cursor:default;flex:none}
-#track i:focus-visible{outline:2px solid var(--y);outline-offset:3px}
-.prog{container-type:inline-size}
-/* when the text and the timeline no longer fit side by side, the timeline goes first */
-@container (width < 590px){#track{order:-1}}
-#step{flex:1 1 16em;color:#fff}
-#step b{font-weight:500;color:var(--y)}
-#step .hint{color:#8b8d93}
-/* every text a box can show sits hidden in the same grid cell, so the box keeps the height of its longest text */
-.stack{display:grid}.stack>span{grid-area:1/1}.ghost{visibility:hidden}
-.sw{display:flex;border:1px solid #66686e;border-radius:99px;padding:3px}
-button{font:inherit;font-size:15px;color:#fff;background:none;border:0;border-radius:99px;min-height:40px;padding:0 16px;cursor:pointer;white-space:nowrap}
-button:hover{background:#34363b}
-button[aria-pressed=true]{background:var(--y);color:#17181b}
-button:focus-visible,a:focus-visible{outline:2px solid var(--y);outline-offset:3px}
-.fig{position:relative;flex:1;margin:22px 0 16px;min-height:280px}
+a{color:inherit}
+a:focus-visible,button:focus-visible,summary:focus-visible,#track i:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h1,h2,.big{font-family:'Inter Tight',Inter,sans-serif;font-weight:400;letter-spacing:-.03em;line-height:1.05;margin:0;text-wrap:balance}
+h1 span,h2 span,.big span{color:var(--soft)}
+/* header */
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px;min-height:72px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:500}
+.brand i{width:26px;height:26px;border-radius:50%;background:var(--ink);position:relative}
+.brand i::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--a)}
+.links{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0 0 0 auto;padding:0;list-style:none;color:var(--soft)}
+.links a{text-decoration:none;display:inline-flex;min-height:44px;align-items:center}
+.links a:hover{color:var(--ink)}
+.go{font-weight:500;text-decoration:none;display:inline-flex;min-height:44px;align-items:center;gap:6px}
+.go:hover{text-decoration:underline;text-underline-offset:4px}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,4vw,64px);align-items:end;padding-block:clamp(36px,6vw,88px) clamp(28px,4vw,56px)}
+h1{font-size:clamp(38px,4.6vw,64px)}
+.intro{color:var(--soft);font-size:18px;max-width:34em;margin:22px 0 28px}
+.btns{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500}
+.btn:hover{background:color-mix(in srgb,var(--ink) 82%,var(--bg))}
+.photo{position:relative;aspect-ratio:4/4.6;border-radius:18px;overflow:hidden;background:linear-gradient(170deg,var(--card),color-mix(in srgb,var(--bg) 80%,var(--ink)));box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 18px 40px -24px rgba(0,0,0,.35)}
+.photo img{position:absolute;bottom:0;left:50%;translate:-50% 0;height:96%;width:auto;filter:grayscale(1) contrast(1.06)}
+.tag{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px 6px 8px;font-size:14px;box-shadow:0 4px 14px -8px rgba(0,0,0,.4)}
+.tag::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--a)}
+/* the app window */
+.win{background:var(--win);color:#f2f2ef;border-radius:16px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.55);border:1px solid #232428}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #222327;font-size:14px;color:#a5a7ad}
+.bar b{font-weight:500;color:#f2f2ef;background:#1b1c20;border-radius:8px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .live{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bar .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--a);animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr) 280px;min-height:520px}
+.side{border-right:1px solid #222327;padding:18px 14px}
+.lab{font-size:13px;color:#8d9096;margin:0 0 10px 6px}
+#track{display:flex;flex-direction:column;gap:2px}
+#track i{display:flex;align-items:center;gap:10px;font-style:normal;font-size:14px;min-height:38px;padding:0 8px;border-radius:8px;color:#6f7278;cursor:default}
+#track i::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid #55585e;flex:none}
+#track i::after{content:attr(aria-label)}
+#track .ok{color:#e6e6e3}
+#track .ok::before{background:#e6e6e3;border-color:#e6e6e3}
+#track .now{background:#1d1e22}
+#track .now::before{background:var(--a);border-color:var(--a)}
+.canvas{position:relative;background:radial-gradient(circle,#26272b 1px,transparent 1.2px) 0 0/18px 18px;padding:20px 22px 16px;display:flex;flex-direction:column}
+.canvas h2{font-size:clamp(20px,1.9vw,26px);color:#f2f2ef}
+.canvas h2 span{color:#8d9096}
+.fig{position:relative;flex:1;min-height:330px;margin-top:14px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
-.fig g{cursor:default}
-.fig circle{transition:fill .35s,stroke .2s}
+.fig text{font:13px Inter,system-ui,sans-serif;fill:#7c7f85}
+.fig .gl{stroke:#24252a}
+.fig .mg{stroke:#45474d;stroke-dasharray:3 4}
+.fig .ln{fill:none;stroke:#e9e9e6;stroke-width:1.5}
+.fig .dot{fill:var(--win);stroke:#e9e9e6;stroke-width:2}
+.fig .dot.sh{fill:var(--a);stroke:var(--a)}
+.fig .sb{stroke:var(--a)}
+.fig .old{fill:var(--win);stroke:#5d6066;stroke-width:2}
 .fig g{transition:opacity .2s}
-.fig svg.focus g:not(.on){opacity:.28}
-#cap{min-height:1.5em;margin:0;color:#c9cace;max-width:none}
-.fig text{font:14px 'Familjen Grotesk',system-ui,sans-serif;fill:#8b8d93}
-/* below the fold */
-.about{grid-column:span 5;position:sticky;top:0;align-self:start;padding:clamp(40px,6.5vw,104px) clamp(18px,1.8vw,28px) 32px}
-.lead{font-size:clamp(23px,2.35vw,35px);line-height:1.24;letter-spacing:-.02em;max-width:20em;margin:0 0 .7em;text-wrap:pretty}
-.right{grid-column:span 7}
-.list{padding:clamp(40px,6.5vw,104px) clamp(18px,1.8vw,28px) clamp(40px,5vw,80px)}
-.list h2{font-size:17px;letter-spacing:0;font-weight:400;color:var(--soft);margin:0 0 12px}
-details+h2{margin-top:clamp(40px,4.5vw,68px)!important}
-details{border-top:1px solid #a9aaa8}
-summary{display:grid;grid-template-columns:22px 1fr auto;gap:18px;align-items:center;padding:20px 0;cursor:pointer;list-style:none;font-size:clamp(21px,2.1vw,31px);line-height:1.12;letter-spacing:-.025em;font-weight:500}
+.fig svg.focus g:not(.on){opacity:.25}
+.fig g.on .dot{fill:#e9e9e6}
+.fig .intro .ln{stroke-dasharray:1;animation:trace 1.6s ease-out both}
+.fig .intro .dot{animation:fade .4s calc(300ms + var(--i)*55ms) both}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fade{from{opacity:0}}
+.panel{border-left:1px solid #222327;padding:18px 18px;display:flex;flex-direction:column;gap:18px;font-size:15px}
+.read{background:#141518;border:1px solid #222327;border-radius:10px;padding:14px}
+.read p{margin:0;color:#d8d8d5}
+#res{font-family:'Inter Tight',Inter,sans-serif;font-size:19px;line-height:1.25;color:#f2f2ef}
+#step b{font-weight:500;color:#f2f2ef;display:block}
+#step .hint{color:#8d9096}
+.stack{display:grid}.stack>span{grid-area:1/1}.ghost{visibility:hidden}
+/* the switch sits under the window, like a view picker */
+.sw{display:flex;width:max-content;max-width:100%;margin:18px auto 0;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--bg) 88%,var(--ink));gap:2px}
+button{font:inherit;font-size:15px;color:var(--soft);background:none;border:0;border-radius:9px;min-height:40px;padding:0 16px;cursor:pointer;white-space:nowrap}
+button:hover{color:var(--ink)}
+button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+/* list */
+.more{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);padding-block:clamp(56px,8vw,120px)}
+.more h2{font-size:clamp(32px,3.4vw,48px);position:sticky;top:24px;align-self:start}
+.lead{color:var(--soft);font-size:18px;margin-top:18px;max-width:26em}
+.card{background:var(--card);border-radius:18px;padding:8px clamp(16px,2vw,28px) 12px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 18px 40px -28px rgba(0,0,0,.3)}
+.card h3{font-size:14px;font-weight:500;color:var(--soft);margin:24px 0 6px}
+.card h3 a{text-underline-offset:3px}
+details{border-top:1px solid var(--line)}
+h3+details{border-top:0}
+summary{display:grid;grid-template-columns:1fr auto 20px;gap:16px;align-items:center;padding:16px 0;cursor:pointer;list-style:none;font-family:'Inter Tight',Inter,sans-serif;font-size:clamp(19px,1.7vw,23px);letter-spacing:-.015em;line-height:1.2}
 summary::-webkit-details-marker{display:none}
-summary::before{content:"";width:22px;height:22px;border:2px solid var(--ink);border-radius:50%}
-details[open] summary::before,summary:hover::before{background:var(--ink)}
-summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-summary span{font-size:16px;letter-spacing:0;font-weight:400;color:var(--soft);white-space:nowrap}
-details p{margin:0 0 14px 40px;font-size:18px;max-width:34em}
-details p:last-child{margin-bottom:30px}
-/* navigation: a pale bar across the top; the links sit in a pill like the chart's switch */
-.nav{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px;padding:8px 8px 8px clamp(18px,1.8vw,28px);background:var(--pale);border-radius:6px;font-size:16px}
-.brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-weight:500;letter-spacing:-.01em}
-.brand::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--y);box-shadow:0 0 0 2px var(--ink)}
-.nav ul{display:flex;gap:2px;margin:0;padding:3px;list-style:none;border:1px solid #a9aaa8;border-radius:99px;background:#fff}
-.nav ul a{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 16px;border-radius:99px;color:inherit;text-decoration:none;white-space:nowrap}
-.nav ul a:hover{background:var(--ink);color:#fff}
-.nav ul svg{width:11px;height:11px}
-.list h2 a,.data h2 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
-.list h2 a:hover,.data h2 a:hover{text-decoration-thickness:2px}
-details a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
-details a:hover{text-decoration-thickness:2px}
-.dark{background:var(--ink);color:#fff;text-decoration:none;justify-content:space-between;min-height:240px}
-.dark:hover{background:#2b2d32}
-.dark svg{width:64px;align-self:end}
+summary span{font:14px Inter,sans-serif;color:var(--soft);white-space:nowrap}
+summary::after{content:"";width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--bg) 80%,var(--ink));transition:background .2s,transform .2s}
+summary:hover::after{background:var(--ink)}
+details[open] summary::after{background:var(--a);transform:scale(.7)}
+details p{color:var(--soft);max-width:36em;margin:0 0 12px}
+details p:last-child{margin-bottom:22px}
+details a{color:var(--ink);text-underline-offset:3px}
+/* close */
+.end{border-top:1px solid var(--line)}
+.end .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:28px;padding-block:clamp(48px,7vw,100px)}
+.big{font-size:clamp(36px,4.6vw,64px)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-block:18px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
 @media(max-width:1000px){
-.top h2{font-size:22px}
-button{padding:0 12px}
+.app{grid-template-columns:minmax(0,1fr) 260px}
+.side{grid-column:1/-1;border-right:0;border-bottom:1px solid #222327}
+#track{flex-direction:row;flex-wrap:wrap}
 }
-@media(max-width:640px){
-.grid>*{grid-column:1/-1!important}
-.nav{padding-left:16px}
-.nav ul a{padding:0 12px}
-.me{--p:126vw}
-.data{height:auto;max-height:none}
-.fig{flex:none;height:108vw}
-.about{position:static;padding-bottom:12px}
-summary{gap:12px}
-details p{margin-left:34px}
+@media(max-width:720px){
+.hero,.more{grid-template-columns:minmax(0,1fr)}
+.photo{max-width:380px;order:-1}
+.hero .photo{order:0}
+.app{grid-template-columns:minmax(0,1fr)}
+.panel{border-left:0;border-top:1px solid #222327}
+.fig{flex:none;height:min(90vw,380px);min-height:0}
+.more h2{position:static}
+.bar .live{display:none}
+header.top .wrap{gap:0 22px}
+.brand{flex-basis:100%;min-height:44px}
+.links{margin-left:0}
 }
-@media(prefers-reduced-motion:reduce){.fig circle{transition:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main class="grid">
-  <nav class="nav" aria-label="Main">
-    <a class="brand" href="/" aria-current="page">Niklas Nordman</a>
-    <ul>
-      <li><a href="/journal/">Journal</a></li>
-      <li><a href="/golfkelit/" lang="fi">Golfkelit</a></li>
-      <li><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10L10 2M4 2H10V8"/></svg></a></li>
-    </ul>
-  </nav>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-current="page"><i aria-hidden="true"></i>Niklas Nordman</a>
+  <ul class="links">
+    <li><a href="/journal/">Journal</a></li>
+    <li><a href="/golfkelit/" lang="fi">Golfkelit</a></li>
+  </ul>
+  <a class="go" href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn →</a>
+</div></header>
 
-  <header class="t me">
-    <h1>Niklas Nordman</h1>
-    <p class="slogan">Exploring data and analytics, building with AI.</p>
-    <img src="portrait-cut.webp" alt="Niklas Nordman" width="900" height="966">
-  </header>
-
-  <section class="t data">
-    <div class="top">
-      <div><h2>Current Project: Finnish open data as a tested data model</h2><p id="res"></p></div>
-      <div class="sw"><button id="b0" aria-pressed="true">As published</button><button id="b1" aria-pressed="false">Today’s map</button></div>
+<main>
+  <section class="wrap hero">
+    <div>
+      <h1>Niklas Nordman. <span>Exploring data and building with AI.</span></h1>
+      <p class="intro">I like trying new things with AI and data. This site is where they end up. I write some notes along the way so I remember them next time. A place where the creativity can let loose, like Bob Ross and the canvas!</p>
+      <div class="btns">
+        <a class="btn" href="#project">See the current project</a>
+        <a class="go" href="/journal/">Read the journal →</a>
+      </div>
     </div>
-    <div class="fig"><svg id="dots" role="img" aria-label="Homes sold in Lahti each year, 2006 to 2025"></svg></div>
-    <p id="cap" aria-live="polite"></p>
-    <div class="prog"><p id="step"></p><div id="track"></div></div>
+    <div class="photo"><img src="portrait-cut.webp" alt="Niklas Nordman" width="900" height="966"><span class="tag">Turku, Finland</span></div>
   </section>
 
-  <section class="about">
-    <p class="lead">I know software from both sides: building it and selling it.</p>
-    <p class="lead">I’m a software salesman and an engineer based in Turku, Finland.</p>
+  <section class="wrap" id="project">
+    <div class="win">
+      <div class="bar"><b>Current project</b><span>Finnish open data as a tested data model</span><span class="live">In progress</span></div>
+      <div class="app">
+        <aside class="side"><p class="lab">Steps</p><div id="track"></div></aside>
+        <div class="canvas">
+          <h2>Homes sold in Lahti. <span>Part of the 2020 jump is a merger.</span></h2>
+          <div class="fig"><svg id="dots" data-r="9" role="img" aria-label="Homes sold in Lahti each year, 2006 to 2025"></svg></div>
+        </div>
+        <div class="panel">
+          <div><p class="lab">Result</p><div class="read"><p id="res"></p></div></div>
+          <div><p class="lab">Selected year</p><div class="read"><p id="cap" aria-live="polite"></p></div></div>
+          <div><p class="lab">Step</p><div class="read"><p id="step"></p></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="sw"><button id="b0" aria-pressed="true">As published</button><button id="b1" aria-pressed="false">Today’s map</button></div>
   </section>
 
-  <div class="right">
-  <div class="list">
-    <!-- To add something, copy one <details> row. A new group starts with an <h2>. -->
-    <h2>Projects</h2>
-    <details open><summary>Finnish open data as a tested data model<span>2026</span></summary>
-      <p>A small data model of population and housing prices in Finnish municipalities, 2006–2025, built with dbt and DuckDB from Statistics Finland’s open data.</p>
-      <p>The two sources use different maps of Finland. Tests flag the nine municipalities that have since merged, and one column puts every old area on today’s map. Work in progress.</p>
-    </details>
-    <details><summary>SQL analytics agent<span>2026</span></summary>
-      <p>Ask a question in plain English and the agent writes the SQL, runs it and corrects its own errors. It uses a small local model, so no data leaves the machine.</p>
-      <p>I tested it on 33 questions, three tries each. Queries that failed to run dropped from 23 to none. In return, the model does about three times as much work per answer.</p>
-      <p>On a second database built from Finnish open statistics, the gain did not carry over. <a href="https://github.com/devniklasnordman/sql-analytics-agent">Code and results on GitHub</a></p>
-    </details>
-    <details><summary>AI workspace in plain text<span>2026</span></summary>
-      <p>A folder of Markdown notes that gives an AI agent the same context every time, on desktop and phone. Seven reusable commands handle recurring work such as summarising course material.</p>
-    </details>
-    <h2><a href="/journal/">Journal</a></h2>
-    <details><summary>Can a small AI model check its own SQL? What helped and what didn't<span>Dec 2026</span></summary>
-      <p>A small local model that could run and fix its own database queries was right more often on a familiar database, but not on new Finnish open data. Here is why.</p>
-      <p><a href="/journal/sql-agent-react-loop-evals/">Read the post</a> · <a href="/journal/sql-agent-react-loop-evals/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>
-    </details>
-    <details><summary>How I made Claude Code and Antigravity share one set of instructions<span>Dec 2026</span></summary>
-      <p>My AI instructions lived in two places and had started to drift. A folder-structure method from a 2026 paper fixed it with one file and a few pointers.</p>
-      <p><a href="/journal/one-instruction-file-for-two-ai-agents/">Read the post</a> · <a href="/journal/one-instruction-file-for-two-ai-agents/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>
-    </details>
-    <h2>Work and studies</h2>
-    <details><summary>Taito Learning<span>Work</span></summary>
-      <p>Digital marketing and sales specialist at a SaaS company that makes digital learning tools for schools.</p>
-    </details>
-    <details><summary>Turku School of Economics<span>Studies</span></summary>
-      <p>I’m studying for a master’s degree in Information Systems Science in my spare time. It complements my sales and marketing experience and my engineering degree with data analytics, management and other interesting topics where business and technology meet.</p>
-    </details>
-  </div>
-  <a class="t dark" href="https://www.linkedin.com/in/niklas-nordman/">
-    <h2>Contact me on LinkedIn</h2>
-    <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M10 54L52 12M18 12H52V46"/></svg>
-  </a>
-  </div>
+  <section class="wrap more">
+    <div>
+      <h2>What I’ve built and written. <span>Open a row for the details.</span></h2>
+    </div>
+    <div class="card">
+      <h3>Projects</h3>
+      <details open><summary>Finnish open data as a tested data model<span>2026</span></summary>
+        <p>A small data model of population and housing prices in Finnish municipalities, 2006–2025, built with dbt and DuckDB from Statistics Finland’s open data.</p>
+        <p>The two sources use different maps of Finland. Tests flag the nine municipalities that have since merged, and one column puts every old area on today’s map. Work in progress.</p>
+      </details>
+      <details><summary>SQL analytics agent<span>2026</span></summary>
+        <p>Ask a question in plain English and the agent writes the SQL, runs it and corrects its own errors. It uses a small local model, so no data leaves the machine.</p>
+        <p>I tested it on 33 questions, three tries each. Queries that failed to run dropped from 23 to none. In return, the model does about three times as much work per answer.</p>
+        <p>On a second database built from Finnish open statistics, the gain did not carry over. <a href="https://github.com/devniklasnordman/sql-analytics-agent">Code and results on GitHub</a></p>
+      </details>
+      <details><summary>AI workspace in plain text<span>2026</span></summary>
+        <p>A folder of Markdown notes that gives an AI agent the same context every time, on desktop and phone. Seven reusable commands handle recurring work such as summarising course material.</p>
+      </details>
+      <h3><a href="/journal/">Journal</a></h3>
+      <details><summary>Can a small AI model check its own SQL? What helped and what didn't<span>Dec 2026</span></summary>
+        <p>A small local model that could run and fix its own database queries was right more often on a familiar database, but not on new Finnish open data. Here is why.</p>
+        <p><a href="/journal/sql-agent-react-loop-evals/">Read the post</a> · <a href="/journal/sql-agent-react-loop-evals/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>
+      </details>
+      <details><summary>How I made Claude Code and Antigravity share one set of instructions<span>Dec 2026</span></summary>
+        <p>My AI instructions lived in two places and had started to drift. A folder-structure method from a 2026 paper fixed it with one file and a few pointers.</p>
+        <p><a href="/journal/one-instruction-file-for-two-ai-agents/">Read the post</a> · <a href="/journal/one-instruction-file-for-two-ai-agents/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>
+      </details>
+      <h3>Work and studies</h3>
+      <details><summary>Taito Learning<span>Work</span></summary>
+        <p>Digital marketing and sales specialist at a SaaS company that makes digital learning tools for schools.</p>
+      </details>
+      <details><summary>Turku School of Economics<span>Studies</span></summary>
+        <p>I’m studying for a master’s degree in Information Systems Science alongside work. It adds data analytics and management to my engineering degree and my sales and marketing experience.</p>
+      </details>
+    </div>
+  </section>
 </main>
+
+<section class="end"><div class="wrap">
+  <p class="big">Have an idea or a question? <span>Send me a message.</span></p>
+  <a class="btn" href="https://www.linkedin.com/in/niklas-nordman/">Message me on LinkedIn →</a>
+</div></section>
+<footer><div class="wrap"><span>Niklas Nordman</span><span>Turku, Finland</span></div></footer>
 <script>
 {
 // Homes sold in housing companies in Lahti, all building types, Statistics Finland table 13mx (CC BY 4.0).
-// Lahti absorbed Nastola in 2016, but the data lists Nastola separately until 2019.
 const Y0=2006,lahti=[2213,2398,1979,2015,2281,2352,2120,2051,1611,1732,1711,1622,1847,1586,2133,2304,1992,1386,1562,1676],
   nastola=[216,181,182,135,224,202,164,185,312,116,120,114,145,248,0,0,0,0,0,0];
 const $=i=>document.getElementById(i),S=$('dots'),n=lahti.length;let mode=0,on=-1;
@@ -210,51 +254,50 @@ const steps=[
 ],done=3;
 const hint=`<span class="hint">${done} of ${steps.length} steps done. Point at or tap one to see what it produced.</span>`;
 const stepText=i=>`<b>${steps[i][0]} · ${steps[i][1]}</b> ${steps[i][2]}`;
-// texts are stacked once, so nothing moves when they change, on load, on resize or on hover
 const stack=(el,texts)=>{el.classList.add('stack');el.innerHTML='<span></span>'+texts.map(t=>`<span class="ghost" aria-hidden="true">${t}</span>`).join('')};
 const put=(el,h)=>{el.firstChild.innerHTML=h};
 stack($('cap'),[rest,...lahti.map((_,i)=>answer(i,0)),...lahti.map((_,i)=>answer(i,1))]);
 stack($('res'),[score(0),score(1)]);
 stack($('step'),[hint,...steps.slice(0,done).map((_,i)=>stepText(i))]);
+const maxR=+(S.dataset.r||11);
 const draw=()=>{
   const W=S.clientWidth,H=S.clientHeight;if(!W)return;
-  // the axis starts at 1,200 so the years can be told apart; gridlines show the scale
-  const top=12,bot=30,dx=W/n,r=Math.min(dx*.3,11),lo=1200,hi=2700;
+  const top=12,bot=30,dx=W/n,r=Math.min(dx*.3,maxR),lo=1200,hi=2700;
   const x=i=>(i+.5)*dx,y=v=>top+(H-top-bot)*(hi-v)/(hi-lo);
   const val=i=>mode?total(i):lahti[i];
   const line=lahti.map((_,i)=>`${i?'L':'M'}${x(i)},${y(val(i))}`).join('');
   const gx=x(13.5),grid=[1500,2000,2500];
   S.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  S.innerHTML=grid.map(v=>`<path d="M0,${y(v)}H${W}" stroke="#2f3136" stroke-width="1"/><text x="0" y="${y(v)-6}">${fmt(v)}</text>`).join('')+
+  S.innerHTML=grid.map(v=>`<path class="gl" d="M0,${y(v)}H${W}"/><text x="0" y="${y(v)-6}">${fmt(v)}</text>`).join('')+
     `<text x="0" y="${H-6}">${Y0}</text><text x="${gx+8}" y="${H-6}">2020</text><text x="${W}" y="${H-6}" text-anchor="end">${Y0+n-1}</text>`+
-    `<path d="M${gx},${top}V${H-bot+4}" stroke="#4b4d53" stroke-width="1" stroke-dasharray="3 4"/>`+
-    `<path d="${line}" fill="none" stroke="#fff" stroke-width="2"/>`+
+    `<path class="mg" d="M${gx},${top}V${H-bot+4}"/>`+
+    `<path class="ln" pathLength="1" d="${line}"/>`+
     lahti.map((_,i)=>{const share=mode&&nastola[i]>0;
-      return `<g data-i="${i}" class="${i===on?'on':''}"><rect x="${i*dx}" y="0" width="${dx}" height="${H}" fill="transparent"/>`+
-        (share?`<path d="M${x(i)},${y(lahti[i])}V${y(total(i))}" stroke="#ffe600" stroke-width="${Math.max(2,r*.5)}"/><circle cx="${x(i)}" cy="${y(lahti[i])}" r="${r*.55}" fill="#17181b" stroke="#777a81" stroke-width="2"/>`:'')+
-        `<circle cx="${x(i)}" cy="${y(val(i))}" r="${r}" fill="${share?'#ffe600':'#fff'}" stroke="${share?'#ffe600':'#fff'}" stroke-width="2"/></g>`}).join('');
+      return `<g data-i="${i}" class="${i===on?'on':''}" style="--i:${i}"><rect x="${i*dx}" y="0" width="${dx}" height="${H}" fill="transparent"/>`+
+        (share?`<path class="sb" d="M${x(i)},${y(lahti[i])}V${y(total(i))}" stroke-width="${Math.max(2,r*.5)}"/><circle class="old" cx="${x(i)}" cy="${y(lahti[i])}" r="${r*.55}"/>`:'')+
+        `<circle class="dot${share?' sh':''}" cx="${x(i)}" cy="${y(val(i))}" r="${r}"/></g>`}).join('');
 };
 const set=m=>{mode=m;$('b0').setAttribute('aria-pressed',m===0);$('b1').setAttribute('aria-pressed',m===1);
   put($('res'),score(m));put($('cap'),on<0?rest:answer(on,m));draw()};
 $('b0').onclick=()=>set(0);$('b1').onclick=()=>set(1);
-// the year you point at stays bright, the others fade
 const focus=i=>{on=i;S.classList.toggle('focus',i>=0);
   for(const g of S.querySelectorAll('g'))g.classList.toggle('on',+g.dataset.i===i);put($('cap'),i<0?rest:answer(i,mode))};
 const tell=e=>{const g=e.target.closest('g');if(g)focus(+g.dataset.i)};
 S.addEventListener('pointerover',tell);S.addEventListener('click',tell);
 S.addEventListener('pointerleave',()=>focus(-1));
+// the entrance plays once, on the first draw only
+S.classList.add('intro');setTimeout(()=>S.classList.remove('intro'),2600);
 set(0);
-// the step log under the chart; only the switch changes the chart
 const showStep=i=>{put($('step'),i<0?hint:stepText(i));
   [...$('track').children].forEach((el,j)=>el.classList.toggle('now',j===i))};
-$('track').innerHTML=steps.map(([n],i)=>`<i tabindex="${i<done?0:-1}" role="img" aria-label="${n}${i<done?'':' (to do)'}" class="${i<done?'ok':''}"></i>`).join('');
+$('track').innerHTML=steps.map(([nm],i)=>`<i tabindex="${i<done?0:-1}" role="img" aria-label="${nm}${i<done?'':' (to do)'}" class="${i<done?'ok':''}"></i>`).join('');
 const pick=e=>{const el=e.target.closest('#track i');if(!el)return;const i=[...$('track').children].indexOf(el);
   if(i>=done)return;showStep(i)};
 ['pointerover','click','focusin'].forEach(t=>$('track').addEventListener(t,pick));
 $('track').addEventListener('pointerleave',()=>showStep(-1));
 $('track').addEventListener('focusout',()=>showStep(-1));
 showStep(-1);
-new ResizeObserver(draw).observe(S);
+const ro=new ResizeObserver(draw);ro.observe(S);
 }
 </script>
 </body>

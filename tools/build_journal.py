@@ -140,12 +140,12 @@ for (const b of document.querySelectorAll('.prompt .copy')) b.onclick = async ()
 <meta property="og:url" content="{SITE}{url(lang)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/journal/journal.css">
 </head>
 <body>
 <main class="post">
-<nav><a href="/">Niklas Nordman</a><span><a href="/journal/">Journal</a><a href="/golfkelit/">Golfkelit</a><a href="{url(other)}" hreflang="{other}" lang="{other}">{ui['other_label']}</a></span></nav>
+<nav><a href="/">Niklas Nordman</a><span><a href="/journal/">Journal</a><a href="/golfkelit/">Golfkelit</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a><a href="{url(other)}" hreflang="{other}" lang="{other}">{ui['other_label']}</a></span></nav>
 <p class="kicker"><a href="/journal/">Journal</a> · <time datetime="{meta['date']}">{ui['date'](y, m, d)}</time></p>
 <h1>{e(meta['title'])}</h1>
 <img class="cover" src="{cover}" alt="{e(meta['image_alt'])}" width="1376" height="768">
@@ -173,7 +173,7 @@ def journal_index():
 <h2><a href="/journal/{slug}/">{html.escape(get(r'<meta property="og:title" content="([^"]+)"'))}</a></h2>
 <p>{html.escape(get(r'<meta name="description" content="([^"]+)"'))}{fi}</p></li>"""))
     items = "\n".join(r for _, r in sorted(rows, reverse=True))
-    intro = "Short write-ups of small improvements to how I work with data and AI. Each post ends with a prompt you can copy into your own agent."
+    intro = "Short notes on what worked and what didn’t when I build with data and AI. Each post ends with a prompt you can copy into your own agent."
     (ROOT / "journal" / "index.html").write_text(f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -183,12 +183,12 @@ def journal_index():
 <meta name="description" content="{intro}">
 <link rel="canonical" href="{SITE}/journal/">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/journal/journal.css">
 </head>
 <body>
 <main class="post">
-<nav><a href="/">Niklas Nordman</a><span><a href="/golfkelit/">Golfkelit</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></span></nav>
+<nav><a href="/">Niklas Nordman</a><span><a href="/journal/" aria-current="page">Journal</a><a href="/golfkelit/">Golfkelit</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></span></nav>
 <h1>Journal</h1>
 <p class="lede">{intro}</p>
 <ol class="entries">

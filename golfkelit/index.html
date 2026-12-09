@@ -14,14 +14,14 @@
 <meta property="og:url" content="https://niklasnordman.com/golfkelit/">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Golfkelit. Colours and type follow index.html and journal.css:
-   white, ink, concrete greys, one yellow. The three weather colours are the only extra hues. */
+   steel-grey grained paper, near-black ink, one orange. The three weather colours are the only extra hues. */
 :root{color-scheme:light;--ink:#17181b;--soft:#595b60;--pale:#ededeb;--line:#a9aaa8;--y:#ffe600;
   --sea:#ededeb;--land:#ffffff;--coast:#a9aaa8;--good:#2e9c5a;--wind:#f2c400;--rain:#4f63e0}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 'Familjen Grotesk',system-ui,sans-serif}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.6 Inter,system-ui,sans-serif}
 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
 a:hover{text-decoration-thickness:2px}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
@@ -59,7 +59,7 @@ main{position:relative;height:min(72svh,760px);min-height:420px;border-radius:6p
 .pp .st{display:inline-block;padding:1px 10px;border-radius:99px;color:#fff;font-size:13px;margin:4px 0 8px}
 .pp table{border-collapse:collapse}.pp td{padding:1px 12px 1px 0;white-space:nowrap}.pp td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .find{position:absolute;top:12px;right:12px;z-index:500;width:min(280px,calc(100% - 72px))}
-.find input{width:100%;height:44px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font:16px 'Familjen Grotesk',system-ui,sans-serif;padding:0 18px}
+.find input{width:100%;height:44px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink);font:16px Inter,system-ui,sans-serif;padding:0 18px}
 .find ul{list-style:none;margin:6px 0 0;padding:0;background:#fff;border-radius:6px;box-shadow:0 4px 14px #0002;max-height:260px;overflow:auto}
 .find li button{all:unset;display:block;width:100%;box-sizing:border-box;padding:9px 16px;cursor:pointer;font-size:15px}
 .find li button:hover,.find li button:focus-visible{background:var(--pale)}
@@ -76,11 +76,39 @@ input[type=range]{width:100%;height:32px;accent-color:var(--ink)}
 .note{grid-column:1/-1;color:var(--soft);font-size:15px;margin:8px 0 0;border-top:1px solid var(--line);padding-top:16px;max-width:none}
 @media(max-width:700px){footer{grid-template-columns:1fr}.sw .lab{display:none}main{height:68svh}}
 @media(prefers-reduced-motion:reduce){.sw .k,.sw .e{transition:none}}
+
+/* front-page look: steel-grey paper, hairline header, cards, orange accent */
+:root{--bg:#d7dce2;--card:#eef1f4;--ink:#0d0d0d;--soft:#5b616a;--pale:#e3e7ec;--line:#b9bfc7;--y:#ff5a1f;--sea:#c3cad3;--land:#eef1f4;--coast:#98a1ab}
+html{background:var(--bg)}
+body{background:var(--bg);overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:-1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{padding-top:0}
+nav{position:relative;flex-wrap:wrap;align-items:center;min-height:72px;gap:6px 24px}
+nav::after{content:"";position:absolute;left:50%;bottom:0;width:100vw;height:1px;translate:-50% 0;background:var(--line)}
+nav>a:first-child{display:flex;align-items:center;gap:10px;font-weight:500;text-decoration:none}
+nav>a:first-child::before{content:"";width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,var(--y) 0 4.5px,var(--ink) 5px)}
+nav span{flex-wrap:wrap;gap:0 24px}
+nav span a{color:var(--soft);text-decoration:none;display:inline-flex;min-height:44px;align-items:center}
+nav span a:hover,nav [aria-current]{color:var(--ink)}
+h1{font-family:'Inter Tight',Inter,sans-serif;font-weight:400;font-size:clamp(36px,5vw,58px)}
+.kicker::before{width:10px;height:10px}
+.sw button{background:var(--card);border-color:var(--line)}
+main{border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 60px -36px rgba(0,0,0,.5)}
+.find input{background:var(--card);border-radius:10px}
+.find ul{background:var(--card);border-radius:12px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--card)}
+.leaflet-popup-content-wrapper{border-radius:12px}
+.time .t{font-family:'Inter Tight',Inter,sans-serif;font-weight:400}
+.cnt b{font-family:'Inter Tight',Inter,sans-serif;font-weight:400}
+input[type=range]{accent-color:var(--y)}
+.dot{border-color:var(--card)}
+@media(max-width:560px){nav>a:first-child{flex-basis:100%;min-height:44px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav><a href="/">Niklas Nordman</a><span><a href="/journal/" lang="en">Journal</a><a href="/golfkelit/" aria-current="page">Golfkelit</a></span></nav>
+<nav><a href="/">Niklas Nordman</a><span><a href="/journal/" lang="en">Journal</a><a href="/golfkelit/" aria-current="page">Golfkelit</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></span></nav>
 <section class="intro">
   <div>
     <p class="kicker">Projekti · joulukuu 2026 · <a href="/golfkelit/en/" hreflang="en" lang="en">In English</a></p>
