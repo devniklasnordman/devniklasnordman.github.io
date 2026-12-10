@@ -6,7 +6,7 @@ Usage, from the repo root:
 Writes journal/<slug>/index.html for lang: en and journal/<slug>/fi/index.html
 for lang: fi, then rebuilds the list of all posts in journal/index.html. The cover image is not copied; put it at journal/<slug>/cover.png.
 Supports the Markdown the drafts use: ## headings, paragraphs, - and 1. lists,
-``` code blocks, | tables |, **bold**, *italic*, `code` and bare https links. A ```prompt
+``` code blocks, | tables |, **bold**, *italic*, `code`, [text](https://...) links and bare https links. A ```prompt
 block becomes a box with a copy button (id="prompt", so /journal/<slug>/#prompt links to it).
 """
 import html, re, sys
@@ -36,12 +36,16 @@ def front_matter(text):
 
 
 def inline(text):
-    codes = []
+    codes, links = [], []
     text = re.sub(r"`([^`]+)`", lambda m: codes.append(m.group(1)) or f"\0{len(codes) - 1}\0", text)
+    # [text](https://...) links are set aside, so the bare-URL rule below does not link them twice
+    text = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", lambda m: links.append(m.groups()) or f"\1{len(links) - 1}\1", text)
     text = html.escape(text, quote=False)
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", text)
     text = re.sub(r"(https?://[^\s<]+[^\s<.,)])", r'<a href="\1">\1</a>', text)
+    text = re.sub(r"\x01(\d+)\x01", lambda m: '<a href="{1}">{0}</a>'.format(
+        html.escape(links[int(m.group(1))][0], quote=False), html.escape(links[int(m.group(1))][1])), text)
     return re.sub(r"\0(\d+)\0", lambda m: f"<code>{html.escape(codes[int(m.group(1))], quote=False)}</code>", text)
 
 
@@ -140,19 +144,19 @@ for (const b of document.querySelectorAll('.prompt .copy')) b.onclick = async ()
 <meta property="og:url" content="{SITE}{url(lang)}">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/journal/journal.css">
 </head>
 <body>
+<header class="nav"><div class="wrap"><a class="mark" href="/">Niklas Nordman</a><ul><li><a href="/journal/">Journal</a></li><li><a href="/golfkelit/" lang="fi">Golfkelit</a></li><li><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></li><li><a href="{url(other)}" hreflang="{other}" lang="{other}">{ui['other_label']}</a></li></ul></div></header>
 <main class="post">
-<nav><a href="/">Niklas Nordman</a><span><a href="/journal/">Journal</a><a href="/golfkelit/">Golfkelit</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a><a href="{url(other)}" hreflang="{other}" lang="{other}">{ui['other_label']}</a></span></nav>
-<p class="kicker"><a href="/journal/">Journal</a> · <time datetime="{meta['date']}">{ui['date'](y, m, d)}</time></p>
+<p class="kicker"><a href="/journal/">Journal</a><time datetime="{meta['date']}">{ui['date'](y, m, d)}</time></p>
 <h1>{e(meta['title'])}</h1>
 <img class="cover" src="{cover}" alt="{e(meta['image_alt'])}" width="1376" height="768">
 <article>
 {article}
 </article>
-<footer><a href="/journal/">← {ui['all']}</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></footer>
+<footer><a href="/journal/">{ui['all']}</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></footer>
 </main>
 {script}</body>
 </html>
@@ -168,10 +172,10 @@ def journal_index():
         date = get(r'<time datetime="([^"]+)"')
         y, m, d = (int(x) for x in date.split("-"))
         slug = post.parent.name
-        fi = f' · <a href="/journal/{slug}/fi/" hreflang="fi" lang="fi">Lue suomeksi</a>' if (post.parent / "fi" / "index.html").exists() else ""
+        fi = f'\n<p class="links"><a href="/journal/{slug}/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>' if (post.parent / "fi" / "index.html").exists() else ""
         rows.append((date, f"""<li><time datetime="{date}">{UI['en']['date'](y, m, d)}</time>
 <h2><a href="/journal/{slug}/">{html.escape(get(r'<meta property="og:title" content="([^"]+)"'))}</a></h2>
-<p>{html.escape(get(r'<meta name="description" content="([^"]+)"'))}{fi}</p></li>"""))
+<p>{html.escape(get(r'<meta name="description" content="([^"]+)"'))}</p>{fi}</li>"""))
     items = "\n".join(r for _, r in sorted(rows, reverse=True))
     intro = "Short notes on what worked and what didn’t when I build with data and AI. Each post ends with a prompt you can copy into your own agent."
     (ROOT / "journal" / "index.html").write_text(f"""<!DOCTYPE html>
@@ -183,12 +187,12 @@ def journal_index():
 <meta name="description" content="{intro}">
 <link rel="canonical" href="{SITE}/journal/">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/journal/journal.css">
 </head>
 <body>
+<header class="nav"><div class="wrap"><a class="mark" href="/">Niklas Nordman</a><ul><li><a href="/journal/" aria-current="page">Journal</a></li><li><a href="/golfkelit/" lang="fi">Golfkelit</a></li><li><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></li></ul></div></header>
 <main class="post">
-<nav><a href="/">Niklas Nordman</a><span><a href="/journal/" aria-current="page">Journal</a><a href="/golfkelit/">Golfkelit</a><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></span></nav>
 <h1>Journal</h1>
 <p class="lede">{intro}</p>
 <ol class="entries">

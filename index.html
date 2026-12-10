@@ -6,217 +6,265 @@
 <title>Niklas Nordman</title>
 <meta name="description" content="Niklas Nordman’s experiments with AI and data: small apps, dashboards and notes on what he learned along the way.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-/* VOICE work, quiet and expensive
-   IDEA a product page for a tool: calm grained paper, the work shown running inside a dark app window
-   PICTURE the current project as an app: steps in the sidebar, the Lahti chart on a dotted canvas, readouts on the right
-   COLOUR steel-grey grained paper, near-black ink, one orange accent
-   TYPE Inter Tight 400 for two-tone headings, Inter for text
-   LAYOUT hairline header, heading left with portrait card right, app window full width, list in a card; phone: heading, portrait, window, list */
-:root{color-scheme:light;--bg:#d7dce2;--card:#eef1f4;--ink:#0d0d0d;--soft:#5b616a;--line:#b9bfc7;--a:#ff5a1f;--on:#0d0d0d;--win:#0c0c0d;--grain:.5}
-*{box-sizing:border-box;min-width:0}
-html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:var(--grain);z-index:-1;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
-p{margin:0 0 12px}
+/* Hallmark · v2.0.0 · redesign: full · theme: almanac (deal: manual, no Node) · genre: editorial · shape: Stage hero · signature: the Lahti chart set large on the printed sheet */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, checked by hand in the browser instead of sloplint --render; the drawn app window, the status dots and the grain were cut to earn R */
+/* Hallmark · added the ink band of sample rows · composition from the page's own data (the chart's arrays) */
+
+:root{
+  --color-paper:oklch(84% 0.012 245);--color-paper-2:oklch(81% 0.012 245);--color-paper-3:oklch(77% 0.012 245);
+  --color-ink:oklch(16% 0.020 245);--color-ink-2:oklch(24% 0.018 245);--color-muted:oklch(38% 0.016 245);
+  --color-rule:oklch(73% 0.013 240);--color-rule-2:oklch(32% 0.018 240);
+  --color-accent:oklch(45% 0.180 350);--color-accent-2:oklch(37% 0.160 350);--color-accent-ink:oklch(97% 0.006 245);--color-focus:oklch(46% 0.190 350);
+  --color-sheet:oklch(93.5% 0.008 245);
+  --color-band-muted:oklch(72% 0.014 245);--color-band-rule:oklch(32% 0.018 245);--color-band-accent:oklch(72% 0.150 350);
+  --font-display:"Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --font-body:"Newsreader",ui-serif,Georgia,serif;
+  --font-outlier:"IBM Plex Mono",ui-monospace,monospace;
+  --radius-card:0;--radius-pill:2px;--rule-hair:1px;--rule-bar:2px;
+  --tracking-display:-0.02em;--display-weight:600;
+  --text-sm:15px;--text-base:18px;--text-lg:21px;--text-h2:clamp(28px,3.1vw,42px);--text-display:clamp(46px,5.8vw,80px);
+  --space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;--space-3xl:clamp(64px,9vw,128px);
+  --measure:1200px;
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{background:var(--color-paper)}
+body{margin:0;background:var(--color-paper);color:var(--color-ink-2);font:400 var(--text-base)/1.55 var(--font-body);font-optical-sizing:auto}
+.wrap{max-width:var(--measure);margin-inline:auto;padding-inline:clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:var(--font-display);font-weight:var(--display-weight);color:var(--color-ink);letter-spacing:var(--tracking-display);line-height:1.05;margin:0;text-wrap:balance;overflow-wrap:break-word;min-width:0}
+p{margin:0 0 var(--space-sm)}
 p:last-child{margin-bottom:0}
-a{color:inherit}
-a:focus-visible,button:focus-visible,summary:focus-visible,#track i:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-h1,h2,.big{font-family:'Inter Tight',Inter,sans-serif;font-weight:400;letter-spacing:-.03em;line-height:1.05;margin:0;text-wrap:balance}
-h1 span,h2 span,.big span{color:var(--soft)}
-/* header */
-header.top{border-bottom:1px solid var(--line)}
-header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 28px;min-height:72px;padding-block:10px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:500}
-.brand i{width:26px;height:26px;border-radius:50%;background:var(--ink);position:relative}
-.brand i::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--a)}
-.links{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0 0 0 auto;padding:0;list-style:none;color:var(--soft)}
-.links a{text-decoration:none;display:inline-flex;min-height:44px;align-items:center}
-.links a:hover{color:var(--ink)}
-.go{font-weight:500;text-decoration:none;display:inline-flex;min-height:44px;align-items:center;gap:6px}
-.go:hover{text-decoration:underline;text-underline-offset:4px}
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,4vw,64px);align-items:end;padding-block:clamp(36px,6vw,88px) clamp(28px,4vw,56px)}
-h1{font-size:clamp(38px,4.6vw,64px)}
-.intro{color:var(--soft);font-size:18px;max-width:34em;margin:22px 0 28px}
-.btns{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500}
-.btn:hover{background:color-mix(in srgb,var(--ink) 82%,var(--bg))}
-.photo{position:relative;aspect-ratio:4/4.6;border-radius:18px;overflow:hidden;background:linear-gradient(170deg,var(--card),color-mix(in srgb,var(--bg) 80%,var(--ink)));box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 18px 40px -24px rgba(0,0,0,.35)}
-.photo img{position:absolute;bottom:0;left:50%;translate:-50% 0;height:96%;width:auto;filter:grayscale(1) contrast(1.06)}
-.tag{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px 6px 8px;font-size:14px;box-shadow:0 4px 14px -8px rgba(0,0,0,.4)}
-.tag::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--a)}
-/* the app window */
-.win{background:var(--win);color:#f2f2ef;border-radius:16px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.55);border:1px solid #232428}
-.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #222327;font-size:14px;color:#a5a7ad}
-.bar b{font-weight:500;color:#f2f2ef;background:#1b1c20;border-radius:8px;padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar .live{margin-left:auto;display:flex;align-items:center;gap:8px;white-space:nowrap}
-.bar .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--a);animation:blink 2.4s ease-in-out infinite}
-@keyframes blink{50%{opacity:.3}}
-.app{display:grid;grid-template-columns:220px minmax(0,1fr) 280px;min-height:520px}
-.side{border-right:1px solid #222327;padding:18px 14px}
-.lab{font-size:13px;color:#8d9096;margin:0 0 10px 6px}
-#track{display:flex;flex-direction:column;gap:2px}
-#track i{display:flex;align-items:center;gap:10px;font-style:normal;font-size:14px;min-height:38px;padding:0 8px;border-radius:8px;color:#6f7278;cursor:default}
-#track i::before{content:"";width:14px;height:14px;border-radius:50%;border:1.5px solid #55585e;flex:none}
-#track i::after{content:attr(aria-label)}
-#track .ok{color:#e6e6e3}
-#track .ok::before{background:#e6e6e3;border-color:#e6e6e3}
-#track .now{background:#1d1e22}
-#track .now::before{background:var(--a);border-color:var(--a)}
-.canvas{position:relative;background:radial-gradient(circle,#26272b 1px,transparent 1.2px) 0 0/18px 18px;padding:20px 22px 16px;display:flex;flex-direction:column}
-.canvas h2{font-size:clamp(20px,1.9vw,26px);color:#f2f2ef}
-.canvas h2 span{color:#8d9096}
-.fig{position:relative;flex:1;min-height:330px;margin-top:14px}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font:13px Inter,system-ui,sans-serif;fill:#7c7f85}
-.fig .gl{stroke:#24252a}
-.fig .mg{stroke:#45474d;stroke-dasharray:3 4}
-.fig .ln{fill:none;stroke:#e9e9e6;stroke-width:1.5}
-.fig .dot{fill:var(--win);stroke:#e9e9e6;stroke-width:2}
-.fig .dot.sh{fill:var(--a);stroke:var(--a)}
-.fig .sb{stroke:var(--a)}
-.fig .old{fill:var(--win);stroke:#5d6066;stroke-width:2}
-.fig g{transition:opacity .2s}
-.fig svg.focus g:not(.on){opacity:.25}
-.fig g.on .dot{fill:#e9e9e6}
-.fig .intro .ln{stroke-dasharray:1;animation:trace 1.6s ease-out both}
-.fig .intro .dot{animation:fade .4s calc(300ms + var(--i)*55ms) both}
-@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes fade{from{opacity:0}}
-.panel{border-left:1px solid #222327;padding:18px 18px;display:flex;flex-direction:column;gap:18px;font-size:15px}
-.read{background:#141518;border:1px solid #222327;border-radius:10px;padding:14px}
-.read p{margin:0;color:#d8d8d5}
-#res{font-family:'Inter Tight',Inter,sans-serif;font-size:19px;line-height:1.25;color:#f2f2ef}
-#step b{font-weight:500;color:#f2f2ef;display:block}
-#step .hint{color:#8d9096}
+a{color:var(--color-ink);text-decoration-color:var(--color-accent);text-decoration-thickness:1px;text-underline-offset:.15em}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
+.num{font-family:var(--font-outlier);font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 var(--space-lg);border:var(--rule-hair) solid var(--color-ink);border-radius:var(--radius-pill);font:500 var(--text-sm)/1 var(--font-display);color:var(--color-ink);background:transparent;text-decoration:none;transition:background-color .15s ease-out,color .15s ease-out}
+.btn:hover{background:var(--color-paper-2)}
+.btn--primary{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-accent-ink)}
+.btn--primary:hover{background:var(--color-accent-2);border-color:var(--color-accent-2)}
+
+/* nav */
+.nav{border-bottom:var(--rule-hair) solid var(--color-rule-2)}
+.nav .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--space-lg);min-height:68px}
+.mark{font:600 18px/1 var(--font-display);letter-spacing:-.01em;color:var(--color-ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.nav ul{display:flex;flex-wrap:wrap;gap:0 var(--space-lg);margin:0;padding:0;list-style:none}
+.nav ul a{font:500 var(--text-sm)/1 var(--font-display);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.nav ul a:hover{text-decoration:underline;text-decoration-color:var(--color-accent)}
+
+/* hero: the head on the left, the sheet on the right */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--space-2xl);align-items:center;padding-block:clamp(40px,6vw,88px)}
+h1{font-size:var(--text-display);letter-spacing:-.035em;line-height:.95}
+.lede{font-size:var(--text-lg);color:var(--color-ink-2);max-width:22em;margin:var(--space-lg) 0 var(--space-xl)}
+.acts{display:flex;flex-wrap:wrap;gap:var(--space-sm)}
+
+.sheet{margin:0;background:var(--color-sheet);border-top:var(--rule-bar) solid var(--color-ink);padding:var(--space-lg) var(--space-lg) var(--space-md)}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-md);padding-bottom:var(--space-sm);border-bottom:var(--rule-hair) solid var(--color-rule)}
+.sheet-head h2{font-size:22px;letter-spacing:-.01em}
+.sheet-head .num{color:var(--color-accent);font-size:var(--text-sm)}
+.sub{color:var(--color-muted);font-size:var(--text-sm);margin:var(--space-sm) 0 0}
+.res{font:500 var(--text-base)/1.3 var(--font-body);color:var(--color-ink);margin:var(--space-xs) 0 0}
+.fig{position:relative;height:clamp(240px,26vw,320px);margin-top:var(--space-md)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:400 12px var(--font-outlier);fill:var(--color-muted)}
+.fig .gl{stroke:var(--color-rule)}
+.fig .mg{stroke:var(--color-rule-2);stroke-dasharray:3 4}
+.fig .ln{fill:none;stroke:var(--color-accent);stroke-width:2}
+.fig .dot{fill:var(--color-sheet);stroke:var(--color-ink);stroke-width:1.5}
+.fig .sb{stroke:var(--color-paper-3)}
+.fig .old{fill:var(--color-sheet);stroke:var(--color-muted);stroke-width:1.5}
+.fig g{transition:opacity .15s ease-out}
+.fig svg.focus g:not(.on){opacity:.3}
+.fig g.on .dot{fill:var(--color-ink)}
+.sheet-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-md);align-items:end;margin-top:var(--space-md);padding-top:var(--space-sm);border-top:var(--rule-hair) solid var(--color-rule)}
+.cap{font-size:var(--text-sm);color:var(--color-muted);margin:0}
 .stack{display:grid}.stack>span{grid-area:1/1}.ghost{visibility:hidden}
-/* the switch sits under the window, like a view picker */
-.sw{display:flex;width:max-content;max-width:100%;margin:18px auto 0;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--bg) 88%,var(--ink));gap:2px}
-button{font:inherit;font-size:15px;color:var(--soft);background:none;border:0;border-radius:9px;min-height:40px;padding:0 16px;cursor:pointer;white-space:nowrap}
-button:hover{color:var(--ink)}
-button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
-/* list */
-.more{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);padding-block:clamp(56px,8vw,120px)}
-.more h2{font-size:clamp(32px,3.4vw,48px);position:sticky;top:24px;align-self:start}
-.lead{color:var(--soft);font-size:18px;margin-top:18px;max-width:26em}
-.card{background:var(--card);border-radius:18px;padding:8px clamp(16px,2vw,28px) 12px;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 18px 40px -28px rgba(0,0,0,.3)}
-.card h3{font-size:14px;font-weight:500;color:var(--soft);margin:24px 0 6px}
-.card h3 a{text-underline-offset:3px}
-details{border-top:1px solid var(--line)}
-h3+details{border-top:0}
-summary{display:grid;grid-template-columns:1fr auto 20px;gap:16px;align-items:center;padding:16px 0;cursor:pointer;list-style:none;font-family:'Inter Tight',Inter,sans-serif;font-size:clamp(19px,1.7vw,23px);letter-spacing:-.015em;line-height:1.2}
+.sw{display:flex;border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius-pill)}
+.sw button{font:500 14px/1 var(--font-display);color:var(--color-ink);background:transparent;border:0;min-height:40px;padding:0 var(--space-md);cursor:pointer;white-space:nowrap;transition:background-color .15s ease-out,color .15s ease-out}
+.sw button+button{border-left:var(--rule-hair) solid var(--color-rule-2)}
+.sw button:hover{background:var(--color-paper)}
+.sw button[aria-pressed=true]{background:var(--color-ink);color:var(--color-sheet)}
+
+/* sections that pair a head with a table or a list */
+.pair{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--space-2xl);padding-block:var(--space-3xl)}
+.pair>div:first-child{position:sticky;top:var(--space-lg);align-self:start}
+h2.big{font-size:var(--text-h2)}
+.pair .note{color:var(--color-muted);margin-top:var(--space-md);max-width:22em}
+table{width:100%;border-collapse:collapse;font-size:var(--text-sm)}
+th{font:500 var(--text-sm)/1.3 var(--font-body);color:var(--color-muted);text-align:left;padding:0 var(--space-md) var(--space-xs) 0;border-bottom:var(--rule-bar) solid var(--color-rule-2)}
+td{border-top:var(--rule-hair) solid var(--color-rule);padding:var(--space-sm) var(--space-md) var(--space-sm) 0;vertical-align:baseline}
+th:last-child,td:last-child{padding-right:0}
+td.n,th.n{text-align:right}
+td.n{font-family:var(--font-outlier);font-variant-numeric:tabular-nums}
+.steps td:first-child{font:500 var(--text-base)/1.3 var(--font-display);color:var(--color-ink);white-space:nowrap}
+.steps td.d{font-family:var(--font-outlier);font-size:14px;white-space:nowrap;color:var(--color-ink-2)}
+.steps tr.todo td{color:var(--color-muted)}
+.steps tr.todo td.d{font-family:var(--font-body);font-size:var(--text-sm)}
+.steps tr.todo td:first-child{color:var(--color-muted)}
+
+/* the ink band: sample rows from the chart's data */
+.band{background:var(--color-ink);color:var(--color-paper)}
+.band h2{color:var(--color-sheet)}
+.band .note{color:var(--color-band-muted)}
+.band .pair{border-top:0}
+.band th{color:var(--color-band-muted);border-bottom-color:var(--color-sheet)}
+.band td{border-top-color:var(--color-band-rule);color:var(--color-sheet)}
+.band td.y{font-family:var(--font-outlier)}
+.band tr.hit td{color:var(--color-band-accent)}
+.band .cap{color:var(--color-band-muted);margin-top:var(--space-md);font-style:italic}
+
+/* the index of work and writing */
+.list h3{font:500 var(--text-sm)/1.3 var(--font-body);letter-spacing:0;color:var(--color-muted);padding-bottom:var(--space-xs);border-bottom:var(--rule-bar) solid var(--color-rule-2);margin-top:var(--space-xl)}
+.list h3:first-child{margin-top:0}
+.list h3 a{color:var(--color-muted)}
+details{border-bottom:var(--rule-hair) solid var(--color-rule)}
+summary{display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:var(--space-md);align-items:baseline;padding:var(--space-md) 0;cursor:pointer;list-style:none;font:600 clamp(18px,1.6vw,21px)/1.25 var(--font-display);letter-spacing:-.01em;color:var(--color-ink)}
 summary::-webkit-details-marker{display:none}
-summary span{font:14px Inter,sans-serif;color:var(--soft);white-space:nowrap}
-summary::after{content:"";width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--bg) 80%,var(--ink));transition:background .2s,transform .2s}
-summary:hover::after{background:var(--ink)}
-details[open] summary::after{background:var(--a);transform:scale(.7)}
-details p{color:var(--soft);max-width:36em;margin:0 0 12px}
-details p:last-child{margin-bottom:22px}
-details a{color:var(--ink);text-underline-offset:3px}
+summary .meta{font:400 var(--text-sm)/1.3 var(--font-body);color:var(--color-muted);white-space:nowrap}
+summary .num{font-size:14px;font-weight:400;color:var(--color-muted);letter-spacing:0;white-space:nowrap}
+summary::after{content:"";width:14px;height:14px;align-self:center;background:linear-gradient(var(--color-ink),var(--color-ink)) center/14px 1.5px no-repeat,linear-gradient(var(--color-ink),var(--color-ink)) center/1.5px 14px no-repeat;transition:transform .15s ease-out}
+summary:hover::after{background:linear-gradient(var(--color-accent),var(--color-accent)) center/14px 1.5px no-repeat,linear-gradient(var(--color-accent),var(--color-accent)) center/1.5px 14px no-repeat}
+details[open] summary::after{transform:rotate(45deg)}
+details p{max-width:36em}
+details p:last-child{margin-bottom:var(--space-lg)}
+.links{display:flex;flex-wrap:wrap;gap:var(--space-xs) var(--space-lg)}
+
 /* close */
-.end{border-top:1px solid var(--line)}
-.end .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:28px;padding-block:clamp(48px,7vw,100px)}
-.big{font-size:clamp(36px,4.6vw,64px)}
-footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-block:18px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
-@media(max-width:1000px){
-.app{grid-template-columns:minmax(0,1fr) 260px}
-.side{grid-column:1/-1;border-right:0;border-bottom:1px solid #222327}
-#track{flex-direction:row;flex-wrap:wrap}
+.end{border-top:var(--rule-bar) solid var(--color-rule-2)}
+.end .wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:var(--space-2xl);align-items:end;padding-block:var(--space-3xl)}
+.photo{margin:0}
+.photo img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;object-position:50% 100%;padding-top:var(--space-lg);filter:grayscale(.85) contrast(1.04);outline:var(--rule-hair) solid var(--color-rule-2);outline-offset:-1px;background:var(--color-paper-2)}
+.photo figcaption{font-size:var(--text-sm);color:var(--color-muted);margin-top:var(--space-xs)}
+.end h2{font-size:var(--text-h2);max-width:14em;margin-bottom:var(--space-xl)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--space-xs);padding-block:var(--space-md);border-top:var(--rule-hair) solid var(--color-rule);color:var(--color-muted);font-size:var(--text-sm)}
+
+@media(max-width:900px){
+  .hero,.pair,.end .wrap{grid-template-columns:minmax(0,1fr);gap:var(--space-xl)}
+  .pair>div:first-child{position:static}
+  .photo{max-width:300px}
 }
-@media(max-width:720px){
-.hero,.more{grid-template-columns:minmax(0,1fr)}
-.photo{max-width:380px;order:-1}
-.hero .photo{order:0}
-.app{grid-template-columns:minmax(0,1fr)}
-.panel{border-left:0;border-top:1px solid #222327}
-.fig{flex:none;height:min(90vw,380px);min-height:0}
-.more h2{position:static}
-.bar .live{display:none}
-header.top .wrap{gap:0 22px}
-.brand{flex-basis:100%;min-height:44px}
-.links{margin-left:0}
+@media(max-width:560px){
+  .sheet{padding:var(--space-md) var(--space-md) var(--space-sm);margin-inline:calc(-1*clamp(16px,4vw,40px))}
+  .sheet-foot{grid-template-columns:minmax(0,1fr)}
+  .steps thead{display:none}
+  .steps tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:var(--rule-hair) solid var(--color-rule)}
+  .steps td{border:0}
+  .steps td.r{grid-column:1/-1;padding-top:0}
+  .steps td.r:empty{display:none}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <a class="brand" href="/" aria-current="page"><i aria-hidden="true"></i>Niklas Nordman</a>
-  <ul class="links">
+<header class="nav"><div class="wrap">
+  <a class="mark" href="/" aria-current="page">Niklas Nordman</a>
+  <ul>
     <li><a href="/journal/">Journal</a></li>
     <li><a href="/golfkelit/" lang="fi">Golfkelit</a></li>
+    <li><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></li>
   </ul>
-  <a class="go" href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn →</a>
 </div></header>
 
 <main>
   <section class="wrap hero">
     <div>
-      <h1>Niklas Nordman. <span>Exploring data and building with AI.</span></h1>
-      <p class="intro">I like trying new things with AI and data. This site is where they end up. I write some notes along the way so I remember them next time. A place where the creativity can let loose, like Bob Ross and the canvas!</p>
-      <div class="btns">
-        <a class="btn" href="#project">See the current project</a>
-        <a class="go" href="/journal/">Read the journal →</a>
+      <h1>Exploring data and building with AI.</h1>
+      <p class="lede">Small apps, data models and notes on what I learned.</p>
+      <div class="acts">
+        <a class="btn btn--primary" href="#project">See the current project</a>
+        <a class="btn" href="/journal/">Read the journal</a>
       </div>
     </div>
-    <div class="photo"><img src="portrait-cut.webp" alt="Niklas Nordman" width="900" height="966"><span class="tag">Turku, Finland</span></div>
-  </section>
 
-  <section class="wrap" id="project">
-    <div class="win">
-      <div class="bar"><b>Current project</b><span>Finnish open data as a tested data model</span><span class="live">In progress</span></div>
-      <div class="app">
-        <aside class="side"><p class="lab">Steps</p><div id="track"></div></aside>
-        <div class="canvas">
-          <h2>Homes sold in Lahti. <span>Part of the 2020 jump is a merger.</span></h2>
-          <div class="fig"><svg id="dots" data-r="9" role="img" aria-label="Homes sold in Lahti each year, 2006 to 2025"></svg></div>
-        </div>
-        <div class="panel">
-          <div><p class="lab">Result</p><div class="read"><p id="res"></p></div></div>
-          <div><p class="lab">Selected year</p><div class="read"><p id="cap" aria-live="polite"></p></div></div>
-          <div><p class="lab">Step</p><div class="read"><p id="step"></p></div></div>
-        </div>
+    <figure class="sheet" aria-labelledby="chart-title">
+      <div class="sheet-head"><h2 id="chart-title">Homes sold in Lahti</h2><span class="num">2006–2025</span></div>
+      <p class="sub">Part of the 2020 jump is a merger.</p>
+      <p class="res" id="res">From 2019 to 2020: +34%, because Nastola joins the figures in 2020</p>
+      <div class="fig"><svg id="dots" data-r="5" role="img" aria-label="Homes sold in Lahti each year, 2006 to 2025"></svg></div>
+      <div class="sheet-foot">
+        <p class="cap" id="cap" aria-live="polite">Each circle is one year of home sales in Lahti. Point at or tap one to read it.</p>
+        <div class="sw" role="group" aria-label="Which map"><button id="b0" aria-pressed="true">As published</button><button id="b1" aria-pressed="false">Today’s map</button></div>
       </div>
-    </div>
-    <div class="sw"><button id="b0" aria-pressed="true">As published</button><button id="b1" aria-pressed="false">Today’s map</button></div>
+    </figure>
   </section>
 
-  <section class="wrap more">
+  <section class="wrap pair" id="project">
     <div>
-      <h2>What I’ve built and written. <span>Open a row for the details.</span></h2>
+      <h2 class="big">Finnish open data as a tested data model.</h2>
+      <p class="note">The current project. Three of six steps done.</p>
     </div>
-    <div class="card">
+    <table class="steps">
+      <thead><tr><th>Step</th><th>Date</th><th class="r">What it produced</th></tr></thead>
+      <tbody>
+        <tr><td>Plan</td><td class="d">8 Dec 2026</td><td class="r">Three business questions, a star schema and the quality rules, on Statistics Finland open data.</td></tr>
+        <tr><td>Source views</td><td class="d">8 Dec 2026</td><td class="r">Three views and 17 tests. One warning: nine housing price areas are not on today’s map.</td></tr>
+        <tr><td>Star schema</td><td class="d">8 Dec 2026</td><td class="r">Two fact tables, three dimensions and 48 tests. They showed the 2020 jump that the mergers cause.</td></tr>
+        <tr class="todo"><td>Quality rules</td><td class="d">To do</td><td class="r"></td></tr>
+        <tr class="todo"><td>Questions in SQL</td><td class="d">To do</td><td class="r"></td></tr>
+        <tr class="todo"><td>Release</td><td class="d">To do</td><td class="r"></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="band">
+    <div class="wrap pair">
+      <div>
+        <h2 class="big">The numbers behind the chart.</h2>
+        <p class="note">Until 2019 the sales data lists Nastola on its own. From 2020 it is counted in Lahti.</p>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th>Year</th><th class="n">Lahti</th><th class="n">Nastola</th><th class="n">Today’s map</th></tr></thead>
+          <tbody>
+            <tr><td class="y">2017</td><td class="n">1,622</td><td class="n">114</td><td class="n">1,736</td></tr>
+            <tr><td class="y">2018</td><td class="n">1,847</td><td class="n">145</td><td class="n">1,992</td></tr>
+            <tr><td class="y">2019</td><td class="n">1,586</td><td class="n">248</td><td class="n">1,834</td></tr>
+            <tr class="hit"><td class="y">2020</td><td class="n">2,133</td><td class="n">–</td><td class="n">2,133</td></tr>
+            <tr><td class="y">2021</td><td class="n">2,304</td><td class="n">–</td><td class="n">2,304</td></tr>
+            <tr><td class="y">2022</td><td class="n">1,992</td><td class="n">–</td><td class="n">1,992</td></tr>
+          </tbody>
+        </table>
+        <p class="cap">Sample rows. The chart uses all twenty years. Source: Statistics Finland, table 13mx, CC BY 4.0.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap pair">
+    <div>
+      <h2 class="big">What I’ve built and written.</h2>
+      <p class="note">Open a row for the details.</p>
+    </div>
+    <div class="list">
       <h3>Projects</h3>
-      <details open><summary>Finnish open data as a tested data model<span>2026</span></summary>
+      <details open><summary>Finnish open data as a tested data model<span class="num">2026</span></summary>
         <p>A small data model of population and housing prices in Finnish municipalities, 2006–2025, built with dbt and DuckDB from Statistics Finland’s open data.</p>
         <p>The two sources use different maps of Finland. Tests flag the nine municipalities that have since merged, and one column puts every old area on today’s map. Work in progress.</p>
       </details>
-      <details><summary>SQL analytics agent<span>2026</span></summary>
+      <details><summary>SQL analytics agent<span class="num">2026</span></summary>
         <p>Ask a question in plain English and the agent writes the SQL, runs it and corrects its own errors. It uses a small local model, so no data leaves the machine.</p>
         <p>I tested it on 33 questions, three tries each. Queries that failed to run dropped from 23 to none. In return, the model does about three times as much work per answer.</p>
         <p>On a second database built from Finnish open statistics, the gain did not carry over. <a href="https://github.com/devniklasnordman/sql-analytics-agent">Code and results on GitHub</a></p>
       </details>
-      <details><summary>AI workspace in plain text<span>2026</span></summary>
+      <details><summary>AI workspace in plain text<span class="num">2026</span></summary>
         <p>A folder of Markdown notes that gives an AI agent the same context every time, on desktop and phone. Seven reusable commands handle recurring work such as summarising course material.</p>
       </details>
+
       <h3><a href="/journal/">Journal</a></h3>
-      <details><summary>Can a small AI model check its own SQL? What helped and what didn't<span>Dec 2026</span></summary>
+      <details><summary>Can a small AI model check its own SQL? What helped and what didn't<span class="num">Dec 2026</span></summary>
         <p>A small local model that could run and fix its own database queries was right more often on a familiar database, but not on new Finnish open data. Here is why.</p>
-        <p><a href="/journal/sql-agent-react-loop-evals/">Read the post</a> · <a href="/journal/sql-agent-react-loop-evals/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>
+        <p class="links"><a href="/journal/sql-agent-react-loop-evals/">Read the post</a><a href="/journal/sql-agent-react-loop-evals/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>
       </details>
-      <details><summary>How I made Claude Code and Antigravity share one set of instructions<span>Dec 2026</span></summary>
+      <details><summary>How I made Claude Code and Antigravity share one set of instructions<span class="num">Dec 2026</span></summary>
         <p>My AI instructions lived in two places and had started to drift. A folder-structure method from a 2026 paper fixed it with one file and a few pointers.</p>
-        <p><a href="/journal/one-instruction-file-for-two-ai-agents/">Read the post</a> · <a href="/journal/one-instruction-file-for-two-ai-agents/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>
+        <p class="links"><a href="/journal/one-instruction-file-for-two-ai-agents/">Read the post</a><a href="/journal/one-instruction-file-for-two-ai-agents/fi/" hreflang="fi" lang="fi">Lue suomeksi</a></p>
       </details>
+
       <h3>Work and studies</h3>
-      <details><summary>Taito Learning<span>Work</span></summary>
+      <details><summary>Taito Learning<span class="meta">Work</span></summary>
         <p>Digital marketing and sales specialist at a SaaS company that makes digital learning tools for schools.</p>
       </details>
-      <details><summary>Turku School of Economics<span>Studies</span></summary>
+      <details><summary>Turku School of Economics<span class="meta">Studies</span></summary>
         <p>I’m studying for a master’s degree in Information Systems Science alongside work. It adds data analytics and management to my engineering degree and my sales and marketing experience.</p>
       </details>
     </div>
@@ -224,10 +272,14 @@ header.top .wrap{gap:0 22px}
 </main>
 
 <section class="end"><div class="wrap">
-  <p class="big">Have an idea or a question? <span>Send me a message.</span></p>
-  <a class="btn" href="https://www.linkedin.com/in/niklas-nordman/">Message me on LinkedIn →</a>
+  <figure class="photo"><img src="portrait-cut.webp" alt="Niklas Nordman" width="900" height="966" loading="lazy"><figcaption>Turku, Finland</figcaption></figure>
+  <div>
+    <h2>Have an idea or a question? Send me a message.</h2>
+    <a class="btn btn--primary" href="https://www.linkedin.com/in/niklas-nordman/">Message me on LinkedIn</a>
+  </div>
 </div></section>
 <footer><div class="wrap"><span>Niklas Nordman</span><span>Turku, Finland</span></div></footer>
+
 <script>
 {
 // Homes sold in housing companies in Lahti, all building types, Statistics Finland table 13mx (CC BY 4.0).
@@ -242,40 +294,28 @@ const score=m=>m?`From 2019 to 2020: +${pct(total(13),total(14))}% when Nastola 
 const answer=(i,m)=>{const y=Y0+i;
   if(nastola[i]===0)return `${y}: ${fmt(lahti[i])} homes sold in Lahti, Nastola included.${y===2020?' The sales data also changed source this year.':''}`;
   return m?`${y}: ${fmt(total(i))} homes sold on today’s map, of which ${fmt(nastola[i])} in Nastola.`:`${y}: ${fmt(lahti[i])} homes sold in Lahti. Nastola’s ${fmt(nastola[i])} are listed separately.`};
-// The project's step log. A finished step keeps its line, so the history stays when the next step lands.
-// Add a step: append a line and raise done. Source: the project's case study.
-const steps=[
-  ['Plan','8 Dec 2026','Three business questions, a star schema and the quality rules, on Statistics Finland open data.'],
-  ['Source views','8 Dec 2026','Three views and 17 tests. One warning: nine housing price areas are not on today’s map.'],
-  ['Star schema','8 Dec 2026','Two fact tables, three dimensions and 48 tests. They showed the 2020 jump that the mergers cause.'],
-  ['Quality rules','',''],
-  ['Questions in SQL','',''],
-  ['Release','','']
-],done=3;
-const hint=`<span class="hint">${done} of ${steps.length} steps done. Point at or tap one to see what it produced.</span>`;
-const stepText=i=>`<b>${steps[i][0]} · ${steps[i][1]}</b> ${steps[i][2]}`;
+// Every possible text is stacked in one cell, so the sheet never changes height.
 const stack=(el,texts)=>{el.classList.add('stack');el.innerHTML='<span></span>'+texts.map(t=>`<span class="ghost" aria-hidden="true">${t}</span>`).join('')};
-const put=(el,h)=>{el.firstChild.innerHTML=h};
+const put=(el,h)=>{el.firstChild.textContent=h};
 stack($('cap'),[rest,...lahti.map((_,i)=>answer(i,0)),...lahti.map((_,i)=>answer(i,1))]);
 stack($('res'),[score(0),score(1)]);
-stack($('step'),[hint,...steps.slice(0,done).map((_,i)=>stepText(i))]);
-const maxR=+(S.dataset.r||11);
+const maxR=+(S.dataset.r||5);
 const draw=()=>{
   const W=S.clientWidth,H=S.clientHeight;if(!W)return;
-  const top=12,bot=30,dx=W/n,r=Math.min(dx*.3,maxR),lo=1200,hi=2700;
-  const x=i=>(i+.5)*dx,y=v=>top+(H-top-bot)*(hi-v)/(hi-lo);
+  const top=8,bot=26,left=0,dx=(W-left)/n,r=Math.min(dx*.28,maxR),lo=1200,hi=2700;
+  const x=i=>left+(i+.5)*dx,y=v=>top+(H-top-bot)*(hi-v)/(hi-lo);
   const val=i=>mode?total(i):lahti[i];
   const line=lahti.map((_,i)=>`${i?'L':'M'}${x(i)},${y(val(i))}`).join('');
   const gx=x(13.5),grid=[1500,2000,2500];
   S.setAttribute('viewBox',`0 0 ${W} ${H}`);
   S.innerHTML=grid.map(v=>`<path class="gl" d="M0,${y(v)}H${W}"/><text x="0" y="${y(v)-6}">${fmt(v)}</text>`).join('')+
-    `<text x="0" y="${H-6}">${Y0}</text><text x="${gx+8}" y="${H-6}">2020</text><text x="${W}" y="${H-6}" text-anchor="end">${Y0+n-1}</text>`+
+    `<text x="0" y="${H-6}">${Y0}</text><text x="${gx}" y="${H-6}" text-anchor="middle">2020 merger</text><text x="${W}" y="${H-6}" text-anchor="end">${Y0+n-1}</text>`+
     `<path class="mg" d="M${gx},${top}V${H-bot+4}"/>`+
-    `<path class="ln" pathLength="1" d="${line}"/>`+
+    `<path class="ln" d="${line}"/>`+
     lahti.map((_,i)=>{const share=mode&&nastola[i]>0;
-      return `<g data-i="${i}" class="${i===on?'on':''}" style="--i:${i}"><rect x="${i*dx}" y="0" width="${dx}" height="${H}" fill="transparent"/>`+
-        (share?`<path class="sb" d="M${x(i)},${y(lahti[i])}V${y(total(i))}" stroke-width="${Math.max(2,r*.5)}"/><circle class="old" cx="${x(i)}" cy="${y(lahti[i])}" r="${r*.55}"/>`:'')+
-        `<circle class="dot${share?' sh':''}" cx="${x(i)}" cy="${y(val(i))}" r="${r}"/></g>`}).join('');
+      return `<g data-i="${i}" class="${i===on?'on':''}"><rect x="${left+i*dx}" y="0" width="${dx}" height="${H}" fill="transparent"/>`+
+        (share?`<path class="sb" d="M${x(i)},${y(lahti[i])}V${y(total(i))}" stroke-width="${Math.max(2,r*.8)}"/><circle class="old" cx="${x(i)}" cy="${y(lahti[i])}" r="${r*.7}"/>`:'')+
+        `<circle class="dot" cx="${x(i)}" cy="${y(val(i))}" r="${r}"/></g>`}).join('');
 };
 const set=m=>{mode=m;$('b0').setAttribute('aria-pressed',m===0);$('b1').setAttribute('aria-pressed',m===1);
   put($('res'),score(m));put($('cap'),on<0?rest:answer(on,m));draw()};
@@ -285,19 +325,8 @@ const focus=i=>{on=i;S.classList.toggle('focus',i>=0);
 const tell=e=>{const g=e.target.closest('g');if(g)focus(+g.dataset.i)};
 S.addEventListener('pointerover',tell);S.addEventListener('click',tell);
 S.addEventListener('pointerleave',()=>focus(-1));
-// the entrance plays once, on the first draw only
-S.classList.add('intro');setTimeout(()=>S.classList.remove('intro'),2600);
 set(0);
-const showStep=i=>{put($('step'),i<0?hint:stepText(i));
-  [...$('track').children].forEach((el,j)=>el.classList.toggle('now',j===i))};
-$('track').innerHTML=steps.map(([nm],i)=>`<i tabindex="${i<done?0:-1}" role="img" aria-label="${nm}${i<done?'':' (to do)'}" class="${i<done?'ok':''}"></i>`).join('');
-const pick=e=>{const el=e.target.closest('#track i');if(!el)return;const i=[...$('track').children].indexOf(el);
-  if(i>=done)return;showStep(i)};
-['pointerover','click','focusin'].forEach(t=>$('track').addEventListener(t,pick));
-$('track').addEventListener('pointerleave',()=>showStep(-1));
-$('track').addEventListener('focusout',()=>showStep(-1));
-showStep(-1);
-const ro=new ResizeObserver(draw);ro.observe(S);
+new ResizeObserver(draw).observe(S);
 }
 </script>
 </body>
