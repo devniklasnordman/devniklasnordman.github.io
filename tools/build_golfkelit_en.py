@@ -59,6 +59,9 @@ SWAPS = [
      "`Forecast: Finnish Meteorological Institute open data, fetched ${esc(FETCHED)} (updates itself), in 3-hour periods on a grid of about 50 km, 48 hours ahead. The colours are a rough guess: rain ≥ 0.3 mm / 3 h, wind ≥ 7 m/s, otherwise good. Golf courses are usually closed in winter.`"),
     ("note.textContent='Ennusteen haku epäonnistui ('+e.message+'). Yritetään uudelleen minuutin päästä.'",
      "note.textContent='Fetching the forecast failed ('+e.message+'). Trying again in a minute.'"),
+    ('aria-label="Toista ennuste"', 'aria-label="Play the forecast"'),
+    ("const BANNER={disc:'Friibakelit',golf:'Golfkelit'};", "const BANNER={disc:'Disc golf weather',golf:'Golf weather'};"),
+    ("const PLAY=['Toista ennuste','Pysäytä toisto'];", "const PLAY=['Play the forecast','Stop playing'];"),
 ]
 
 
