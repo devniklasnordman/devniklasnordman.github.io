@@ -18,8 +18,16 @@
 <link rel="stylesheet" href="/tokens.css">
 <script>if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-reveal')</script>
 <style>
-/* Golfkelit · Swiss Technical Light · uses /tokens.css directly. The one local colour is --wx-wind: the amber of the map's weather data series (no token for it) */
-:root{--wx-wind:#E0A800}
+/* Golfkelit · a quiet morning on the course. Layout and type come from /tokens.css; the colours below override the tokens on this page only */
+:root{
+  --color-bg:#F3F4EE;--color-bg-subtle:#E8ECE1;--color-surface:#FDFDF9;
+  --color-ink:#17231C;--color-ink-secondary:#46544B;--color-border:#D9DFD2;--color-border-strong:#BCC6B6;
+  --color-accent:#2F5D46;--color-accent-hover:#224835;--color-focus:#2F5D46;
+  /* map data series: rain stays blue so that it cannot be mistaken for the greens */
+  --wx-wind:#E0A800;--wx-rain:#1D4ED8;
+  --hill-far:#E3E8D8;--hill-mid:#D8E0CC;--hill-near:#CFD9C4;--sand:#C9B48A;--flag:#A8463A;
+  --scene-h:220px;--wind-duration:5.5s
+}
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
 html{background:var(--color-bg)}
@@ -76,7 +84,7 @@ main{position:relative;isolation:isolate;height:min(72svh,760px);min-height:420p
 .pp .st{display:inline-block;padding:2px var(--space-xs);border-radius:var(--radius-xs);font:500 var(--text-xs)/1.4 var(--font-mono);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;margin:var(--space-2xs) 0 var(--space-xs)}
 .pp .st.g{background:var(--color-signal);color:var(--color-accent-ink)}
 .pp .st.w{background:var(--wx-wind);color:var(--color-ink)}
-.pp .st.r{background:var(--color-accent);color:var(--color-accent-ink)}
+.pp .st.r{background:var(--wx-rain);color:var(--color-accent-ink)}
 .pp table{border-collapse:collapse}
 .pp td{padding:2px var(--space-sm) 2px 0;white-space:nowrap;border-top:var(--border-hair) solid var(--color-border)}
 .pp td:last-child{text-align:right;font-family:var(--font-mono);font-size:var(--text-sm);font-variant-numeric:tabular-nums}
@@ -104,9 +112,23 @@ input[type=range]{width:100%;height:32px;accent-color:var(--color-accent)}
 .dot{width:14px;height:14px;border-radius:50%;display:inline-block;outline:var(--border-hair) solid var(--color-border-strong)}
 .dot.g{background:var(--color-signal)}
 .dot.w{background:var(--wx-wind)}
-.dot.r{background:var(--color-accent)}
+.dot.r{background:var(--wx-rain)}
 .note{grid-column:1/-1;color:var(--color-ink-secondary);font-size:var(--text-sm);margin:var(--space-xs) 0 0;border-top:var(--border-hair) solid var(--color-border);padding-top:var(--space-md);max-width:none}
 @media(max-width:700px){footer{grid-template-columns:minmax(0,1fr)}main{height:68svh}}
+
+/* background scene: a fixed layer behind the content, like the radar on Trenditutka */
+.scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.page{position:relative;z-index:1;padding-bottom:calc(var(--scene-h) - 20px)}
+.scene svg{position:absolute;display:block}
+.scene__land{left:0;bottom:0;width:100%;height:var(--scene-h)}
+.scene__pin{right:calc(6% - 6px);bottom:calc(var(--scene-h) * .3);width:56px;height:120px;opacity:.55}
+.scene__cloth{fill:var(--flag);transform-box:fill-box;transform-origin:100% 50%;animation:flutter var(--wind-duration) ease-in-out infinite}
+.scene__wind{left:55%;top:18%;width:45%;height:120px;fill:none;stroke:var(--color-accent);stroke-width:1;opacity:.14}
+.scene__wind path{stroke-dasharray:220 780;animation:drift 22s linear infinite}
+.scene__wind path+path{animation-duration:31s;animation-delay:-12s}
+@keyframes flutter{0%,100%{transform:skewY(0) scaleX(1)}28%{transform:skewY(5deg) scaleX(.92)}52%{transform:skewY(-1deg) scaleX(.98)}76%{transform:skewY(-4deg) scaleX(.94)}}
+@keyframes drift{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+@media(max-width:700px){:root{--scene-h:140px}.scene__pin{width:36px;height:77px}.scene .scene__wind{display:none}}
 
 /* scroll reveal: runs once per element; only armed by the head script when motion is allowed */
 [data-reveal="2"]{--reveal-delay:var(--stagger-2)}
@@ -117,6 +139,23 @@ input[type=range]{width:100%;height:32px;accent-color:var(--color-accent)}
 </style>
 </head>
 <body>
+<div class="scene" aria-hidden="true">
+  <svg class="scene__wind" viewBox="0 0 1200 120" preserveAspectRatio="none">
+    <path pathLength="1000" vector-effect="non-scaling-stroke" d="M0 40C200 20 380 58 600 40S1000 22 1200 36"/>
+    <path pathLength="1000" vector-effect="non-scaling-stroke" d="M0 94C240 108 420 74 660 90S1020 104 1200 82"/>
+  </svg>
+  <svg class="scene__land" viewBox="0 0 1200 200" preserveAspectRatio="none">
+    <path fill="var(--hill-far)" d="M0 120C200 60 380 100 560 110S900 40 1200 70V200H0Z"/>
+    <path fill="var(--hill-mid)" d="M0 150C220 110 420 170 660 150S980 100 1200 120V200H0Z"/>
+    <path fill="var(--hill-near)" d="M0 178C260 150 520 190 760 178C930 168 1020 130 1200 140V200H0Z"/>
+    <ellipse fill="var(--sand)" opacity=".45" cx="960" cy="185" rx="80" ry="6"/>
+  </svg>
+  <svg class="scene__pin" viewBox="0 0 56 120">
+    <ellipse fill="var(--color-ink)" opacity=".35" cx="50" cy="117" rx="6" ry="2"/>
+    <path stroke="var(--color-ink)" stroke-width="1.5" stroke-linecap="round" d="M50 4V117"/>
+    <path class="scene__cloth" d="M50 8C38 5 30 14 18 12C13 11 9 12 6 14C16 20 28 27 36 28C42 29 46 31 50 32Z"/>
+  </svg>
+</div>
 <header class="nav"><div class="wrap"><a class="mark" href="/">Niklas Nordman</a><ul><li><a href="/journal/" lang="en">Journal</a></li><li><a href="/golfkelit/en/" aria-current="page">Golfkelit</a></li><li><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></li></ul></div></header>
 <div class="page">
 <section class="intro" data-reveal="1">
@@ -1254,7 +1293,7 @@ let T0=0, FETCHED='';const STEP=3*3600, NSTEP=16;
 // Raja-arvot ovat arvauksia: sade ≥ 0,3 mm / 3 h, tuuli ≥ 7 m/s (keskituuli)
 const RAIN_MIN=3, WIND_MIN=7;
 const cs=getComputedStyle(document.documentElement), tok=n=>cs.getPropertyValue(n).trim();
-const COL={g:tok('--color-signal'),w:tok('--wx-wind'),r:tok('--color-accent')}, INK=tok('--color-ink');
+const COL={g:tok('--color-signal'),w:tok('--wx-wind'),r:tok('--wx-rain')}, INK=tok('--color-ink');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TXT={g:'Good weather',w:'Windy',r:'Rain'};
 const txt=id=>document.getElementById(id).textContent.trim();
@@ -1322,6 +1361,10 @@ function paint(){
   if(!T0)return;
   const n={g:0,w:0,r:0};
   for(const m of marks){const k=cls(m.c.w.s[slot]);n[k]++;m.setStyle({fillColor:COL[k]});if(m.isPopupOpen())m.setPopupContent(popup(m.c))}
+  // the flag flutters a little faster in wind: median max wind 2 m/s or less = 6 s, 10 m/s or more = 4 s
+  const v=wx.map(p=>p.s[slot][1]).sort((a,b)=>a-b)[wx.length>>1]||0;
+  const dur=Math.round((6-Math.min(Math.max((v-2)/8,0),1)*2)*2)/2;
+  document.documentElement.style.setProperty('--wind-duration',dur+'s');
   document.getElementById('nG').textContent=n.g;document.getElementById('nW').textContent=n.w;document.getElementById('nR').textContent=n.r;
   const a=new Date((T0+slot*STEP)*1000), b=new Date((T0+(slot+1)*STEP)*1000);
   const s=fmt.format(a);
