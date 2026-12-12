@@ -14,104 +14,112 @@
 <meta property="og:url" content="https://niklasnordman.com/golfkelit/">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css">
+<script>if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-reveal')</script>
 <style>
-/* Hallmark · v2.0.0 · theme: almanac (deal: manual) · genre: editorial · Golfkelit, sharing the front page's tokens and header */
-/* Hallmark · waive 1 · the three weather colours stay in the map script, as the map's data series; everything else goes through the tokens */
-:root{
-  --color-paper:oklch(84% 0.012 245);--color-paper-2:oklch(81% 0.012 245);--color-paper-3:oklch(77% 0.012 245);
-  --color-ink:oklch(16% 0.020 245);--color-ink-2:oklch(24% 0.018 245);--color-muted:oklch(38% 0.016 245);
-  --color-rule:oklch(73% 0.013 240);--color-rule-2:oklch(32% 0.018 240);
-  --color-accent:oklch(45% 0.180 350);--color-accent-ink:oklch(97% 0.006 245);--color-focus:oklch(46% 0.190 350);
-  --color-sheet:oklch(93.5% 0.008 245);
-  /* the map canvas reads these three, so they are hex: sea is paper-3, land the sheet, the coast rule-2 */
-  --sea:#aeb5bb;--land:#e5eaef;--coast:#2b343b;
-  --good:#2e9c5a;--wind:#f2c400;--rain:#4f63e0;
-  --font-display:"Hanken Grotesk",ui-sans-serif,system-ui,sans-serif;
-  --font-body:"Newsreader",ui-serif,Georgia,serif;
-  --font-outlier:"IBM Plex Mono",ui-monospace,monospace;
-  --radius-pill:2px;--rule-hair:1px;--rule-bar:2px;
-  --text-sm:15px;--text-base:18px;
-  --space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;
-  --measure:1200px;--gutter:clamp(16px,4vw,40px);
-}
+/* Golfkelit · Swiss Technical Light · uses /tokens.css directly. The one local colour is --wx-wind: the amber of the map's weather data series (no token for it) */
+:root{--wx-wind:#E0A800}
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
-html{background:var(--color-paper)}
-body{margin:0;background:var(--color-paper);color:var(--color-ink-2);font:400 var(--text-base)/1.55 var(--font-body);font-optical-sizing:auto}
-a{color:var(--color-ink);text-decoration-color:var(--color-accent);text-decoration-thickness:1px;text-underline-offset:.15em}
-a:hover{text-decoration-thickness:2px}
+html{background:var(--color-bg)}
+body{margin:0;background:var(--color-bg);color:var(--color-ink-secondary);font:400 var(--text-base)/var(--leading-body) var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--color-ink);text-decoration-color:var(--color-accent);text-decoration-thickness:1px;text-underline-offset:.18em;transition:color var(--dur-fast) var(--ease-out-expo),text-decoration-color var(--dur-fast) var(--ease-out-expo)}
+a:hover{color:var(--color-accent);text-decoration-thickness:2px}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--color-focus);outline-offset:3px}
 
 /* header: the same as the front page */
-.nav{border-bottom:var(--rule-hair) solid var(--color-rule-2)}
-.nav .wrap{max-width:var(--measure);margin-inline:auto;padding-inline:var(--gutter);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--space-lg);min-height:68px}
-.mark{font:600 18px/1 var(--font-display);letter-spacing:-.01em;color:var(--color-ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--color-bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:var(--border-hair) solid var(--color-border)}
+.nav .wrap{max-width:var(--measure);margin-inline:auto;padding-inline:var(--gutter);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--space-lg);min-height:64px}
+.mark{font:700 16px/1 var(--font-display);letter-spacing:-.025em;color:var(--color-ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.mark:hover{color:var(--color-accent)}
 .nav ul{display:flex;flex-wrap:wrap;gap:0 var(--space-lg);margin:0;padding:0;list-style:none}
-.nav ul a{font:500 var(--text-sm)/1 var(--font-display);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
-.nav ul a:hover,.nav ul a[aria-current]{text-decoration:underline;text-decoration-color:var(--color-accent)}
+.nav ul a{position:relative;font:500 var(--text-sm)/1 var(--font-display);letter-spacing:var(--tracking-ui);color:var(--color-ink-secondary);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.nav ul a::after{content:"";position:absolute;left:0;right:0;bottom:10px;height:2px;background:var(--color-accent);transform:scaleX(0);transform-origin:left center;transition:transform var(--dur-fast) var(--ease-out-expo)}
+.nav ul a:hover,.nav ul a:focus-visible,.nav ul a[aria-current]{color:var(--color-ink)}
+.nav ul a:hover::after,.nav ul a:focus-visible::after,.nav ul a[aria-current]::after{transform:scaleX(1)}
 
+/* intro */
 .page{max-width:var(--measure);margin-inline:auto;padding:clamp(40px,6vw,72px) var(--gutter) var(--space-2xl)}
 .intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:var(--space-lg) var(--space-xl);margin-bottom:var(--space-lg)}
 .intro>div{flex:1 1 30em;max-width:44em}
-.kicker{display:flex;flex-wrap:wrap;gap:var(--space-xs) var(--space-md);color:var(--color-muted);font-size:var(--text-sm);margin:0 0 var(--space-md)}
-h1{font:600 clamp(40px,5.4vw,72px)/.95 var(--font-display);letter-spacing:-.035em;color:var(--color-ink);margin:0 0 var(--space-lg)}
-.lede{font-size:21px;line-height:1.4;color:var(--color-ink-2);margin:0 0 var(--space-md);text-wrap:pretty}
+.kicker{display:flex;flex-wrap:wrap;gap:var(--space-xs) var(--space-md);font:400 var(--text-xs)/1.3 var(--font-mono);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;color:var(--color-ink-secondary);margin:0 0 var(--space-md)}
+.kicker span:first-child::before{content:"";display:inline-block;width:6px;height:6px;margin-right:var(--space-xs);background:var(--color-signal);vertical-align:middle;position:relative;top:-1px}
+h1{font:700 var(--text-display)/var(--leading-display) var(--font-display);letter-spacing:var(--tracking-display);color:var(--color-ink);margin:0 0 var(--space-lg);text-wrap:balance;overflow-wrap:break-word}
+.lede{font-size:var(--text-lg);line-height:1.5;color:var(--color-ink-secondary);margin:0 0 var(--space-md);text-wrap:pretty}
 .intro p{margin:0 0 var(--space-sm)}
-#sub{color:var(--color-muted);font-size:var(--text-sm);margin:0}
+#sub{font:400 var(--text-xs)/1.3 var(--font-mono);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;font-variant-numeric:tabular-nums;color:var(--color-ink-secondary);margin:0}
 
 /* the switch: disc golf or golf, as two segments */
 .sw{display:flex;align-items:center}
-.sw button{display:flex;padding:0;border:var(--rule-hair) solid var(--color-rule-2);border-radius:var(--radius-pill);background:transparent;cursor:pointer;font:500 var(--text-sm)/1 var(--font-display);color:var(--color-ink)}
-.sw .e{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--space-md);transition:background-color .15s ease-out,color .15s ease-out}
-.sw .e.r{border-left:var(--rule-hair) solid var(--color-rule-2)}
-.sw[data-v=disc] .e.l,.sw[data-v=golf] .e.r{background:var(--color-ink);color:var(--color-sheet)}
-.sw button:hover .e{background:var(--color-paper-2)}
-.sw[data-v=disc] button:hover .e.l,.sw[data-v=golf] button:hover .e.r{background:var(--color-ink)}
+.sw button{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--space-md);border:var(--border-hair) solid var(--color-border-strong);background:var(--color-surface);cursor:pointer;font:500 var(--text-sm)/1 var(--font-display);letter-spacing:var(--tracking-ui);color:var(--color-ink);transition:background-color var(--dur-fast) var(--ease-out-expo),color var(--dur-fast) var(--ease-out-expo)}
+.sw .l{border-radius:var(--radius-xs) 0 0 var(--radius-xs)}
+.sw .r{border-radius:0 var(--radius-xs) var(--radius-xs) 0;border-left:0}
+.sw button:hover{background:var(--color-bg-subtle)}
+.sw button[aria-pressed=true]{background:var(--color-ink);color:var(--color-surface)}
 .sw .lab{display:none}
 
-/* the map, printed on the sheet */
-main{position:relative;height:min(72svh,760px);min-height:420px;overflow:hidden;background:var(--sea);border-top:var(--rule-bar) solid var(--color-ink)}
-#map{position:absolute;inset:0;background:var(--sea)}
-.leaflet-container{font:inherit;background:var(--sea)}
-.leaflet-control-attribution{font:12px/1.4 var(--font-body)}
-.leaflet-bar,.leaflet-bar a{border-radius:var(--radius-pill)!important}
-.leaflet-bar a{color:var(--color-ink)!important;background:var(--color-sheet)}
-.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--color-sheet);color:var(--color-ink-2)}
-.leaflet-popup-content-wrapper{border-radius:var(--radius-pill);border-top:var(--rule-bar) solid var(--color-ink)}
+/* the map: ruled by the 1px grid; isolation keeps Leaflet's panes under the sticky header */
+main{position:relative;isolation:isolate;height:min(72svh,760px);min-height:420px;overflow:hidden;background:var(--color-bg-subtle);border-top:var(--border-bar) solid var(--color-ink);border-bottom:var(--border-hair) solid var(--color-border)}
+#map{position:absolute;inset:0;background:var(--color-bg-subtle)}
+.leaflet-container{font:inherit;background:var(--color-bg-subtle)}
+.leaflet-control-attribution{font:var(--text-xs)/1.4 var(--font-body);background:color-mix(in srgb,var(--color-surface) 85%,transparent);color:var(--color-ink-secondary)}
+.leaflet-control-attribution a{color:var(--color-ink)}
+.leaflet-bar{border:var(--border-hair) solid var(--color-border-strong);box-shadow:none}
+.leaflet-bar,.leaflet-bar a{border-radius:var(--radius-xs)!important}
+.leaflet-bar a{color:var(--color-ink)!important;background:var(--color-surface);border-bottom-color:var(--color-border)}
+.leaflet-bar a:hover{background:var(--color-bg-subtle)}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--color-surface);color:var(--color-ink-secondary);box-shadow:none}
+.leaflet-popup-content-wrapper{border-radius:var(--radius-xs);border:var(--border-hair) solid var(--color-border);border-top:var(--border-bar) solid var(--color-ink)}
 .leaflet-popup-content{margin:var(--space-sm) var(--space-md);font-size:var(--text-sm);line-height:1.45}
-.pp b{font:600 19px/1.15 var(--font-display);letter-spacing:-.01em;color:var(--color-ink);display:block;margin-bottom:4px}
-.pp .st{display:inline-block;padding:2px var(--space-xs);border-radius:var(--radius-pill);font:500 13px/1.4 var(--font-display);margin:4px 0 var(--space-xs)}
+.pp b{font:700 var(--text-lg)/1.15 var(--font-display);letter-spacing:var(--tracking-heading);color:var(--color-ink);display:block;margin-bottom:var(--space-2xs)}
+.pp .st{display:inline-block;padding:2px var(--space-xs);border-radius:var(--radius-xs);font:500 var(--text-xs)/1.4 var(--font-mono);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;margin:var(--space-2xs) 0 var(--space-xs)}
+.pp .st.g{background:var(--color-signal);color:var(--color-accent-ink)}
+.pp .st.w{background:var(--wx-wind);color:var(--color-ink)}
+.pp .st.r{background:var(--color-accent);color:var(--color-accent-ink)}
 .pp table{border-collapse:collapse}
-.pp td{padding:2px var(--space-sm) 2px 0;white-space:nowrap;border-top:var(--rule-hair) solid var(--color-rule)}
-.pp td:last-child{text-align:right;font-family:var(--font-outlier);font-size:14px;font-variant-numeric:tabular-nums}
+.pp td{padding:2px var(--space-sm) 2px 0;white-space:nowrap;border-top:var(--border-hair) solid var(--color-border)}
+.pp td:last-child{text-align:right;font-family:var(--font-mono);font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+.pp .lnk{margin-top:var(--space-xs)}
 .find{position:absolute;top:var(--space-sm);right:var(--space-sm);z-index:500;width:min(280px,calc(100% - 72px))}
-.find input{width:100%;height:44px;border-radius:var(--radius-pill);border:var(--rule-hair) solid var(--color-muted);background:var(--color-sheet);color:var(--color-ink);font:16px var(--font-body);padding:0 var(--space-md)}
-.find ul{list-style:none;margin:4px 0 0;padding:0;background:var(--color-sheet);border-top:var(--rule-bar) solid var(--color-ink);max-height:260px;overflow:auto}
+.find input{width:100%;height:44px;border-radius:var(--radius-xs);border:var(--border-hair) solid var(--color-border-strong);background:var(--color-surface);color:var(--color-ink);font:var(--text-base) var(--font-body);padding:0 var(--space-md)}
+.find ul{list-style:none;margin:var(--space-2xs) 0 0;padding:0;background:var(--color-surface);border:var(--border-hair) solid var(--color-border);border-top:var(--border-bar) solid var(--color-ink);max-height:260px;overflow:auto}
 .find ul:empty{display:none}
-.find li{border-bottom:var(--rule-hair) solid var(--color-rule)}
-.find li button{all:unset;display:block;width:100%;box-sizing:border-box;padding:var(--space-xs) var(--space-md);cursor:pointer;font:16px/1.3 var(--font-body);color:var(--color-ink)}
-.find li button:hover,.find li button:focus-visible{background:var(--color-paper-2)}
-.find li small{display:block;font-size:14px;color:var(--color-muted)}
+.find li{border-bottom:var(--border-hair) solid var(--color-border)}
+.find li:last-child{border-bottom:0}
+.find li button{all:unset;display:block;width:100%;box-sizing:border-box;padding:var(--space-xs) var(--space-md);cursor:pointer;font:var(--text-base)/1.3 var(--font-body);color:var(--color-ink)}
+.find li button:hover,.find li button:focus-visible{background:var(--color-bg-subtle)}
+.find li button:focus-visible{outline:2px solid var(--color-focus);outline-offset:-2px}
+.find li small{display:block;font:400 var(--text-xs)/1.4 var(--font-mono);letter-spacing:var(--tracking-eyebrow);text-transform:uppercase;color:var(--color-ink-secondary)}
+.find li.none{padding:var(--space-sm) var(--space-md);font-size:var(--text-sm);color:var(--color-ink-secondary)}
 
 /* time and counts under the map */
 footer{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--space-xs) var(--space-xl);align-items:center;padding:var(--space-lg) 0 0}
-.time{display:flex;flex-direction:column;gap:4px}
-.time .t{font:600 clamp(20px,2.2vw,26px)/1.15 var(--font-display);letter-spacing:-.02em;color:var(--color-ink)}
+.time{display:flex;flex-direction:column;gap:var(--space-2xs)}
+.time .t{font:700 clamp(1.25rem,2.2vw,1.625rem)/var(--leading-heading) var(--font-display);letter-spacing:var(--tracking-heading);color:var(--color-ink)}
 input[type=range]{width:100%;height:32px;accent-color:var(--color-accent)}
-.cnt{display:flex;gap:var(--space-lg);flex-wrap:wrap;font-size:var(--text-sm);color:var(--color-muted)}
+.cnt{display:flex;gap:var(--space-lg);flex-wrap:wrap;font-size:var(--text-sm);color:var(--color-ink-secondary)}
 .cnt span{display:inline-flex;align-items:center;gap:var(--space-xs);white-space:nowrap}
-.cnt b{font:500 24px/1 var(--font-outlier);font-variant-numeric:tabular-nums;color:var(--color-ink);letter-spacing:-.02em}
-.dot{width:14px;height:14px;border-radius:50%;display:inline-block;outline:var(--rule-hair) solid var(--color-rule-2)}
-.note{grid-column:1/-1;color:var(--color-muted);font-size:var(--text-sm);margin:var(--space-xs) 0 0;border-top:var(--rule-hair) solid var(--color-rule);padding-top:var(--space-md);max-width:none}
+.cnt b{font:500 var(--text-xl)/1 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--color-ink);letter-spacing:var(--tracking-heading)}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;outline:var(--border-hair) solid var(--color-border-strong)}
+.dot.g{background:var(--color-signal)}
+.dot.w{background:var(--wx-wind)}
+.dot.r{background:var(--color-accent)}
+.note{grid-column:1/-1;color:var(--color-ink-secondary);font-size:var(--text-sm);margin:var(--space-xs) 0 0;border-top:var(--border-hair) solid var(--color-border);padding-top:var(--space-md);max-width:none}
 @media(max-width:700px){footer{grid-template-columns:minmax(0,1fr)}main{height:68svh}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* scroll reveal: runs once per element; only armed by the head script when motion is allowed */
+[data-reveal="2"]{--reveal-delay:var(--stagger-2)}
+[data-reveal="3"]{--reveal-delay:var(--stagger-3)}
+.js-reveal [data-reveal]{opacity:0;transform:translateY(16px);transition:opacity var(--dur-hero) var(--ease-out-expo) var(--reveal-delay,0ms),transform var(--dur-hero) var(--ease-out-expo) var(--reveal-delay,0ms)}
+.js-reveal [data-reveal].is-in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js-reveal [data-reveal]{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <header class="nav"><div class="wrap"><a class="mark" href="/">Niklas Nordman</a><ul><li><a href="/journal/" lang="en">Journal</a></li><li><a href="/golfkelit/" aria-current="page">Golfkelit</a></li><li><a href="https://www.linkedin.com/in/niklas-nordman/">LinkedIn</a></li></ul></div></header>
 <div class="page">
-<section class="intro">
+<section class="intro" data-reveal="1">
   <div>
     <p class="kicker"><span>Projekti</span><span>joulukuu 2026</span><a href="/golfkelit/en/" hreflang="en" lang="en">In English</a></p>
     <h1>Golfkelit</h1>
@@ -119,24 +127,24 @@ input[type=range]{width:100%;height:32px;accent-color:var(--color-accent)}
     <p>Noin viisi vuotta sitten halusimme tehdä React-sovelluksen, joka näyttäisi frisbeegolfratojen peliolosuhteet näppärästi kartalta. Lähteinä olivat Ilmatieteen laitos ja frisbeegolfradat.fi. Teimme sitä puoli vuotta, ja vähän kesken se jäi. Nyt sain valmiin, itsestään päivittyvän version leivottua 15 minuutissa melko alkeellisella panoksella. On se softan tekeminen muuttunut..</p>
     <p id="sub"></p>
   </div>
-  <div class="sw" id="sw" data-v="disc">
-    <button id="tog" type="button" role="switch" aria-checked="false" aria-label="Vaihda frisbeegolfin ja golfin välillä"><span class="e l">Frisbeegolf</span><span class="e r">Golf</span></button>
+  <div class="sw" role="group" aria-label="Valitse laji">
+    <button class="l" id="bDisc" type="button" aria-pressed="true">Frisbeegolf</button><button class="r" id="bGolf" type="button" aria-pressed="false">Golf</button>
     <span class="lab" id="lab">Frisbeegolf</span>
   </div>
 </section>
-<main>
+<main data-reveal="2">
   <div id="map" role="application" aria-label="Kartta radoista"></div>
   <div class="find"><input id="q" type="search" placeholder="Etsi nimellä tai paikkakunnalla…" autocomplete="off" aria-label="Etsi rataa nimellä tai paikkakunnalla"><ul id="hits"></ul></div>
 </main>
-<footer>
+<footer data-reveal="3">
   <div class="time">
     <label for="slot" class="t" id="tlab">–</label>
     <input id="slot" type="range" min="0" max="15" step="1" value="0" aria-describedby="tlab">
   </div>
   <div class="cnt" aria-live="polite">
-    <span><i class="dot" style="background:var(--good)"></i><b id="nG">0</b> hyvä</span>
-    <span><i class="dot" style="background:var(--wind)"></i><b id="nW">0</b> tuulista</span>
-    <span><i class="dot" style="background:var(--rain)"></i><b id="nR">0</b> sadetta</span>
+    <span><i class="dot g" aria-hidden="true"></i><b id="nG">0</b> hyvä</span>
+    <span><i class="dot w" aria-hidden="true"></i><b id="nW">0</b> tuulista</span>
+    <span><i class="dot r" aria-hidden="true"></i><b id="nR">0</b> sadetta</span>
   </div>
   <p class="note" id="note"></p>
 </footer>
@@ -1245,7 +1253,9 @@ Tarinalaakso Disc Golf|63.072|27.621|2 rataa|tarinalaakso-old-course|Siilinjärv
 let T0=0, FETCHED='';const STEP=3*3600, NSTEP=16;
 // Raja-arvot ovat arvauksia: sade ≥ 0,3 mm / 3 h, tuuli ≥ 7 m/s (keskituuli)
 const RAIN_MIN=3, WIND_MIN=7;
-const COL={g:'#2e9c5a',w:'#f2c400',r:'#4f63e0'};
+const cs=getComputedStyle(document.documentElement), tok=n=>cs.getPropertyValue(n).trim();
+const COL={g:tok('--color-signal'),w:tok('--wx-wind'),r:tok('--color-accent')}, INK=tok('--color-ink');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TXT={g:'Hyvä keli',w:'Tuulista',r:'Sadetta'};
 const txt=id=>document.getElementById(id).textContent.trim();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1288,16 +1298,11 @@ const cls=s=>s[2]>=RAIN_MIN?'r':s[1]>=WIND_MIN?'w':'g';
 const fmt=new Intl.DateTimeFormat('fi-FI',{weekday:'long',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Helsinki'});
 const fmtH=new Intl.DateTimeFormat('fi-FI',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Helsinki'});
 
-const map=L.map('map',{preferCanvas:true,zoomSnap:.25,attributionControl:true}).setView([64.6,25.8],5);
+const map=L.map('map',{preferCanvas:true,zoomSnap:.25,attributionControl:true,zoomAnimation:!RM,fadeAnimation:!RM,markerZoomAnimation:!RM}).setView([64.6,25.8],5);
 map.attributionControl.setPrefix(false).addAttribution('Sää: Ilmatieteen laitos · Radat: frisbeegolfradat.fi, golf.fi · Rajat: Natural Earth · Kunnat: Tilastokeskus (CC BY 4.0)');
 const rings=txt('d-fi').split('\n').map(r=>r.split(' ').map(p=>{const [x,y]=p.split(',').map(Number);return [y,x]}));
-const cs=getComputedStyle(document.documentElement);
-const landStyle=()=>({color:cs.getPropertyValue('--coast').trim()||'#9db4bd',weight:1.2,fillColor:cs.getPropertyValue('--land').trim()||'#fbfcf8',fillOpacity:1,interactive:false});
-const land=L.polygon(rings,landStyle()).addTo(map);
+const land=L.polygon(rings,{color:tok('--color-ink-secondary'),weight:1.2,fillColor:tok('--color-surface'),fillOpacity:1,interactive:false}).addTo(map);
 map.fitBounds(land.getBounds(),{padding:[10,10]});
-const reStyle=()=>land.setStyle(landStyle());
-new MutationObserver(reStyle).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reStyle);
 
 let view='disc', slot=0;
 const layer=L.layerGroup().addTo(map);
@@ -1305,12 +1310,12 @@ let marks=[];
 const popup=(c)=>{const s=c.w.s[slot];const k=cls(s);
   const rows=[['Lämpötila',s[0]+' °C'],['Tuuli (max)',s[1]+' m/s'],['Sade 3 h',(s[2]/10).toFixed(1).replace('.',',')+' mm']];
   const extra=[view==='disc'?(c.h?(/rataa/.test(c.h)?c.h:c.h+' väylää'):''):(c.c&&c.c!==c.k?c.c:''),c.k].filter(Boolean).join(' · ');
-  return `<div class="pp"><b>${esc(c.n)}</b>${extra?`<div>${esc(extra)}</div>`:''}<span class="st" style="background:${COL[k]};color:${k==='w'?'#17181b':'#fff'}">${TXT[k]}</span><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>${c.u?`<div style="margin-top:6px"><a href="${esc(c.u)}" rel="noopener">${view==='disc'?'Radan tiedot':'Kentän sivut'}</a></div>`:''}</div>`};
+  return `<div class="pp"><b>${esc(c.n)}</b>${extra?`<div>${esc(extra)}</div>`:''}<span class="st ${k}">${TXT[k]}</span><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>${c.u?`<div class="lnk"><a href="${esc(c.u)}" rel="noopener">${view==='disc'?'Radan tiedot':'Kentän sivut'}</a></div>`:''}</div>`};
 function build(){
   if(!T0)return;
   layer.clearLayers();
   const list=view==='disc'?disc:golf;
-  marks=list.map(c=>{const m=L.circleMarker([c.la,c.lo],{radius:view==='disc'?5:7,weight:1.5,color:'#17181b',fillOpacity:.95});m.c=c;m.bindPopup(()=>popup(c),{maxWidth:280});layer.addLayer(m);return m});
+  marks=list.map(c=>{const m=L.circleMarker([c.la,c.lo],{radius:view==='disc'?5:7,weight:1.5,color:INK,fillOpacity:.95});m.c=c;m.bindPopup(()=>popup(c),{maxWidth:280});layer.addLayer(m);return m});
   paint();
 }
 function paint(){
@@ -1322,12 +1327,14 @@ function paint(){
   const s=fmt.format(a);
   document.getElementById('tlab').textContent=s.charAt(0).toUpperCase()+s.slice(1)+'–'+fmtH.format(b);
 }
-const tog=document.getElementById('tog'), sw=document.getElementById('sw');
-function setView(v){view=v;sw.dataset.v=v;tog.setAttribute('aria-checked',v==='golf');document.getElementById('lab').textContent=v==='disc'?'Frisbeegolf':'Golf';
+const bDisc=document.getElementById('bDisc'), bGolf=document.getElementById('bGolf');
+const press=v=>{bDisc.setAttribute('aria-pressed',v==='disc');bGolf.setAttribute('aria-pressed',v==='golf')};
+function setView(v){view=v;press(v);document.getElementById('lab').textContent=v==='disc'?'Frisbeegolf':'Golf';
   document.getElementById('sub').textContent=v==='disc'?`${disc.length} frisbeegolfrataa kartalla`:`${golf.length} golfkenttää kartalla`;
   try{localStorage.setItem('fk-view',v)}catch(e){}
   build();q.value='';hits.innerHTML='';}
-tog.addEventListener('click',()=>setView(view==='disc'?'golf':'disc'));
+bDisc.addEventListener('click',()=>setView('disc'));
+bGolf.addEventListener('click',()=>setView('golf'));
 const range=document.getElementById('slot');
 range.addEventListener('input',()=>{slot=+range.value;paint()});
 
@@ -1339,7 +1346,7 @@ q.addEventListener('input',()=>{const s=norm(q.value.trim());if(s.length<2){hits
   const byName=(a,b)=>a.c.n.localeCompare(b.c.n,'fi');
   const inTown=marks.filter(m=>norm(m.c.k).startsWith(s)||norm(m.c.c||'').startsWith(s)).sort(byName);
   const named=marks.filter(m=>!inTown.includes(m)&&norm(m.c.n).includes(s)).sort(byName);
-  hits.innerHTML=inTown.concat(named).map(m=>`<li><button type="button" data-i="${marks.indexOf(m)}">${esc(m.c.n)}<small>${esc(m.c.k)}</small></button></li>`).join('')||'<li style="padding:9px 12px;font-size:15px">Ei osumia</li>';});
+  hits.innerHTML=inTown.concat(named).map(m=>`<li><button type="button" data-i="${marks.indexOf(m)}">${esc(m.c.n)}<small>${esc(m.c.k)}</small></button></li>`).join('')||'<li class="none">Ei osumia</li>';});
 hits.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   const m=marks[+b.dataset.i];map.setView(m.getLatLng(),11);m.openPopup();hits.innerHTML='';});
 
@@ -1351,11 +1358,17 @@ const start=()=>loadWx().then(()=>{
   note.innerHTML=`Ennuste: Ilmatieteen laitoksen avoin data, haettu ${esc(FETCHED)} (päivittyy itsestään), 3 tunnin jaksoina noin 50 km ruuduissa, 48 tuntia eteenpäin. Värit ovat karkea arvaus: sade ≥ 0,3 mm / 3 h, tuuli ≥ 7 m/s, muuten hyvä. Talvella golfkentät ovat yleensä kiinni.`;
   setView(view);
 }).catch(e=>{note.textContent='Ennusteen haku epäonnistui ('+e.message+'). Yritetään uudelleen minuutin päästä.';setTimeout(start,60000)});
-view=v0==='golf'?'golf':'disc';sw.dataset.v=view;
+view=v0==='golf'?'golf':'disc';press(view);
 start();
 // Haetaan tuore ennuste tunnin välein, jos sivu on auki pitkään
 setInterval(()=>{const keep=view;loadWx().then(()=>{view=keep;setView(view)}).catch(()=>{})},3600e3);
 }
+</script>
+<script>
+// scroll reveal: each block fades in once, then is released
+(()=>{if(!document.documentElement.classList.contains('js-reveal'))return;
+  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px',threshold:.05});
+  document.querySelectorAll('[data-reveal]').forEach(el=>io.observe(el))})();
 </script>
 </body>
 </html>
